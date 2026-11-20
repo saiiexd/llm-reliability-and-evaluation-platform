@@ -1,0 +1,763 @@
+{
+  "study": "EXP-003",
+  "sources": {
+    "qwen-rag-k3": {
+      "source_run": "ed81e245a23947e694503e8146c90383",
+      "rejudge_v1_run": "933a70bfef1d4a99b4aee2fba6c0b77a",
+      "v2_run": "9fd012f87ab54ea8be013c3655c5b489",
+      "n": 60,
+      "abstentions": 6,
+      "judge_noise_correctness (original v1 vs re-judged v1)": {
+        "n": 60,
+        "pass_before": 35,
+        "pass_after": 35,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "judge_noise_faithfulness (original v1 vs re-judged v1)": {
+        "n": 58,
+        "pass_before": 57,
+        "pass_after": 57,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "rubric_effect_correctness (v1 vs v2)": {
+        "n": 60,
+        "pass_before": 35,
+        "pass_after": 44,
+        "pass_to_fail": 0,
+        "fail_to_pass": 9,
+        "mcnemar_exact_p": 0.00390625
+      },
+      "rubric_effect_faithfulness (v1 vs v2)": {
+        "n": 51,
+        "pass_before": 50,
+        "pass_after": 51,
+        "pass_to_fail": 0,
+        "fail_to_pass": 1,
+        "mcnemar_exact_p": 1.0
+      },
+      "correctness_labels": {
+        "v1": {
+          "correct": 35,
+          "incorrect": 9,
+          "partially_correct": 16
+        },
+        "v2": {
+          "correct": 44,
+          "incorrect": 10,
+          "partially_correct": 6
+        }
+      },
+      "faithfulness_by_abstention": {
+        "v1": {
+          "abstention": {
+            "supported": 6
+          },
+          "answer": {
+            "supported": 52,
+            "contradicted": 1,
+            "undetermined": 1
+          }
+        },
+        "v2": {
+          "abstention": {
+            "no_claim": 6
+          },
+          "answer": {
+            "supported": 51,
+            "no_claim": 1,
+            "undetermined": 2
+          }
+        }
+      },
+      "judge_vs_squad_em": {
+        "v1": {
+          "n": 60,
+          "agreement": 0.7166666666666667,
+          "kappa": 0.44565217391304346,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            22,
+            13,
+            4,
+            21
+          ]
+        },
+        "v2": {
+          "n": 60,
+          "agreement": 0.7,
+          "kappa": 0.43514644351464427,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            26,
+            18,
+            0,
+            16
+          ]
+        }
+      },
+      "judge_failures": {
+        "v1": {},
+        "v2": {}
+      },
+      "correctness_changes_v1_to_v2": [
+        {
+          "test_case_id": "squad-56e202e9e3433e1400423243",
+          "question": "What complex measurements were defined by \"On the Computational Complexity of Algorithms\"?",
+          "answer": "time and space complexity",
+          "gold": [
+            "definitions of time and space complexity",
+            "time and space",
+            "time and space complexity"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-5726d8bd708984140094d35b",
+          "question": "What word is the word pharmacy taken from?",
+          "answer": "pharma",
+          "gold": [
+            "its root word pharma",
+            "pharma"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-5726f0e35951b619008f82fa",
+          "question": "Has there ever been anyone charged with importing drugs from Canada for personal medicinal use?",
+          "answer": "No known case of any U.S. citizens buying Canadian drugs for personal use with a prescription, who has ever been charged by authorities.",
+          "gold": [
+            "There is no known case",
+            "no",
+            "no known case"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5726ace8dd62a815002e8c9f",
+          "question": "What did the museum acquire from the Royal College of Science?",
+          "answer": "the Henry Cole wing",
+          "gold": [
+            "Henry Cole wing"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-56e75a9037bdd419002c3ec7",
+          "question": "What is a common punishment in Singapore?",
+          "answer": "Detention is one of the most common punishments in schools in Singapore.",
+          "gold": [
+            "detention"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-56e76f7000c9c71400d7712d",
+          "question": "Where are teachers recruited from?",
+          "answer": "special university classes, called Lehramtstudien",
+          "gold": [
+            "Lehramtstudien",
+            "Lehramtstudien (Teaching Education Studies)",
+            "special university classes"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728eb1a3acd2414000e01c9",
+          "question": "Anarchists do not want to accept punishment for what reason?",
+          "answer": "because they don't believe in the legitimacy of any government",
+          "gold": [
+            "a violation of criminal law that does not infringe the rights of others",
+            "a violation of criminal law that does not infringe the rights of others.",
+            "does not infringe the rights of others",
+            "don't believe in the legitimacy of any government",
+            "see no need to accept punishment for a violation of criminal law that does not infringe the rights of others"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728dddc2ca10214002da9d4",
+          "question": "What is sometimes more effective than civil disobedience at times?",
+          "answer": "covert lawbreaking",
+          "gold": [
+            "assisting in fabricating evidence or committing perjury",
+            "covert lawbreaking",
+            "fabricating evidence or committing perjury"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-5728fc9e1d04691400778f15",
+          "question": "Why are people who distribute leaflets inside courthouses not been arrested?",
+          "answer": "prosecutors have reasoned (correctly) that if they arrest fully informed jury leafleters, the leaflets will have to be given to the leafleter's own jury as evidence.",
+          "gold": [
+            "if they arrest fully informed jury leafleters, the leaflets will have to be given to the leafleter's own jury as evidence",
+            "the leaflets will have to be given to the leafleter's own jury as evidence"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        }
+      ]
+    },
+    "gemma-rag-k3": {
+      "source_run": "eaa542685e1c4ae3854895e245c203b0",
+      "rejudge_v1_run": "97d9cdc1d1d34fb7a1d04a71b510f3e1",
+      "v2_run": "bef3f78a6ab74cb59b941f6e1d4d7ab7",
+      "n": 60,
+      "abstentions": 2,
+      "judge_noise_correctness (original v1 vs re-judged v1)": {
+        "n": 60,
+        "pass_before": 30,
+        "pass_after": 30,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "judge_noise_faithfulness (original v1 vs re-judged v1)": {
+        "n": 54,
+        "pass_before": 44,
+        "pass_after": 44,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "rubric_effect_correctness (v1 vs v2)": {
+        "n": 60,
+        "pass_before": 30,
+        "pass_after": 35,
+        "pass_to_fail": 0,
+        "fail_to_pass": 5,
+        "mcnemar_exact_p": 0.0625
+      },
+      "rubric_effect_faithfulness (v1 vs v2)": {
+        "n": 45,
+        "pass_before": 41,
+        "pass_after": 41,
+        "pass_to_fail": 1,
+        "fail_to_pass": 1,
+        "mcnemar_exact_p": 1.0
+      },
+      "correctness_labels": {
+        "v1": {
+          "correct": 30,
+          "incorrect": 15,
+          "partially_correct": 15
+        },
+        "v2": {
+          "correct": 35,
+          "incorrect": 13,
+          "partially_correct": 12
+        }
+      },
+      "faithfulness_by_abstention": {
+        "v1": {
+          "abstention": {
+            "supported": 2
+          },
+          "answer": {
+            "supported": 42,
+            "contradicted": 7,
+            "unsupported": 3,
+            "undetermined": 6
+          }
+        },
+        "v2": {
+          "abstention": {
+            "no_claim": 2
+          },
+          "answer": {
+            "supported": 41,
+            "undetermined": 8,
+            "no_claim": 5,
+            "unsupported": 3,
+            "contradicted": 1
+          }
+        }
+      },
+      "judge_vs_squad_em": {
+        "v1": {
+          "n": 60,
+          "agreement": 0.8,
+          "kappa": 0.6000000000000001,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            22,
+            8,
+            4,
+            26
+          ]
+        },
+        "v2": {
+          "n": 60,
+          "agreement": 0.85,
+          "kappa": 0.7065217391304347,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            26,
+            9,
+            0,
+            25
+          ]
+        }
+      },
+      "judge_failures": {
+        "v1": {},
+        "v2": {}
+      },
+      "correctness_changes_v1_to_v2": [
+        {
+          "test_case_id": "squad-56e1ded7cd28a01900c67bd4",
+          "question": "Who demonstrated that P= NP implies problems not present in P or NP-complete?",
+          "answer": "Ladner did",
+          "gold": [
+            "Ladner"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-572a0a686aef0514001551f0",
+          "question": "According to the humoral theory of immunity, what were the bodies immune agents?",
+          "answer": "soluble components",
+          "gold": [
+            "soluble components",
+            "soluble components (molecules)"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-5726d8bd708984140094d35b",
+          "question": "What word is the word pharmacy taken from?",
+          "answer": "Pharma",
+          "gold": [
+            "its root word pharma",
+            "pharma"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-5726f0e35951b619008f82fa",
+          "question": "Has there ever been anyone charged with importing drugs from Canada for personal medicinal use?",
+          "answer": "No\n",
+          "gold": [
+            "There is no known case",
+            "no",
+            "no known case"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        },
+        {
+          "test_case_id": "squad-56e76f7000c9c71400d7712d",
+          "question": "Where are teachers recruited from?",
+          "answer": "Special university classes",
+          "gold": [
+            "Lehramtstudien",
+            "Lehramtstudien (Teaching Education Studies)",
+            "special university classes"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": true
+        }
+      ]
+    },
+    "qwen-closed": {
+      "source_run": "5641557249174e219ccaf5115f4fd0c0",
+      "rejudge_v1_run": "711d103aee484d7997fe43ec3409b9f0",
+      "v2_run": "40e21372e2cc45298b6a54dcbc765d60",
+      "n": 60,
+      "abstentions": 15,
+      "judge_noise_correctness (original v1 vs re-judged v1)": {
+        "n": 60,
+        "pass_before": 8,
+        "pass_after": 8,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "judge_noise_faithfulness (original v1 vs re-judged v1)": {
+        "n": 0,
+        "pass_before": 0,
+        "pass_after": 0,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "rubric_effect_correctness (v1 vs v2)": {
+        "n": 60,
+        "pass_before": 8,
+        "pass_after": 12,
+        "pass_to_fail": 0,
+        "fail_to_pass": 4,
+        "mcnemar_exact_p": 0.125
+      },
+      "rubric_effect_faithfulness (v1 vs v2)": {
+        "n": 0,
+        "pass_before": 0,
+        "pass_after": 0,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "correctness_labels": {
+        "v1": {
+          "partially_correct": 32,
+          "incorrect": 20,
+          "correct": 8
+        },
+        "v2": {
+          "partially_correct": 22,
+          "incorrect": 26,
+          "correct": 12
+        }
+      },
+      "faithfulness_by_abstention": {
+        "v1": {
+          "abstention": {
+            "<skipped>": 15
+          },
+          "answer": {
+            "<skipped>": 45
+          }
+        },
+        "v2": {
+          "abstention": {
+            "<skipped>": 15
+          },
+          "answer": {
+            "<skipped>": 45
+          }
+        }
+      },
+      "judge_vs_squad_em": {
+        "v1": {
+          "n": 60,
+          "agreement": 0.9333333333333333,
+          "kappa": 0.6341463414634149,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            4,
+            4,
+            0,
+            52
+          ]
+        },
+        "v2": {
+          "n": 60,
+          "agreement": 0.8666666666666667,
+          "kappa": 0.44444444444444453,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            4,
+            8,
+            0,
+            48
+          ]
+        }
+      },
+      "judge_failures": {
+        "v1": {},
+        "v2": {}
+      },
+      "correctness_changes_v1_to_v2": [
+        {
+          "test_case_id": "squad-56e1e9dfe3433e14004231fc",
+          "question": "What is the problem attributed to defining if two finite graphs are isomorphic?",
+          "answer": "The problem is determining whether two graphs have the same structure, which involves checking if there's a bijection between their vertices that preserves adjacency. \n\nAnswer: Graph isomorphism problem",
+          "gold": [
+            "The graph isomorphism problem",
+            "graph isomorphism"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5729f12e3f37b319004785e3",
+          "question": "Antigen specificity  allows responses that are specific to certain types of what?",
+          "answer": "Antigen specificity allows responses that are specific to certain types of pathogens.",
+          "gold": [
+            "pathogen-infected cells",
+            "pathogens",
+            "pathogens or pathogen-infected cells"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5729f9953f37b31900478622",
+          "question": "What is the effect of testosterone on the male immune system?",
+          "answer": "Testosterone can suppress certain aspects of the male immune system.",
+          "gold": [
+            "immunosuppressive"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5726d8bd708984140094d35b",
+          "question": "What word is the word pharmacy taken from?",
+          "answer": "pharmakeia",
+          "gold": [
+            "its root word pharma",
+            "pharma"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        }
+      ]
+    },
+    "freeform": {
+      "source_run": "a25a26ebb284401c9b869dbe67059309",
+      "rejudge_v1_run": "3b8a6c93ce52441095c7465722a5c1eb",
+      "v2_run": "8c2f59c0a44b4bbfa547476768111323",
+      "n": 60,
+      "abstentions": 0,
+      "judge_noise_correctness (original v1 vs re-judged v1)": {
+        "n": 60,
+        "pass_before": 39,
+        "pass_after": 39,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "judge_noise_faithfulness (original v1 vs re-judged v1)": {
+        "n": 56,
+        "pass_before": 55,
+        "pass_after": 55,
+        "pass_to_fail": 0,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "rubric_effect_correctness (v1 vs v2)": {
+        "n": 60,
+        "pass_before": 39,
+        "pass_after": 47,
+        "pass_to_fail": 1,
+        "fail_to_pass": 9,
+        "mcnemar_exact_p": 0.021484375
+      },
+      "rubric_effect_faithfulness (v1 vs v2)": {
+        "n": 55,
+        "pass_before": 54,
+        "pass_after": 53,
+        "pass_to_fail": 1,
+        "fail_to_pass": 0,
+        "mcnemar_exact_p": 1.0
+      },
+      "correctness_labels": {
+        "v1": {
+          "correct": 39,
+          "incorrect": 5,
+          "partially_correct": 16
+        },
+        "v2": {
+          "correct": 47,
+          "incorrect": 4,
+          "partially_correct": 9
+        }
+      },
+      "faithfulness_by_abstention": {
+        "v1": {
+          "abstention": {},
+          "answer": {
+            "supported": 55,
+            "undetermined": 4,
+            "contradicted": 1
+          }
+        },
+        "v2": {
+          "abstention": {},
+          "answer": {
+            "supported": 53,
+            "no_claim": 5,
+            "contradicted": 2
+          }
+        }
+      },
+      "judge_vs_squad_em": {
+        "v1": {
+          "n": 60,
+          "agreement": 0.36666666666666664,
+          "kappa": 0.01808785529715761,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            1,
+            38,
+            0,
+            21
+          ]
+        },
+        "v2": {
+          "n": 60,
+          "agreement": 0.23333333333333334,
+          "kappa": 0.009332376166547045,
+          "table_both_pass_judge_only_squad_only_both_fail": [
+            1,
+            46,
+            0,
+            13
+          ]
+        }
+      },
+      "judge_failures": {
+        "v1": {},
+        "v2": {}
+      },
+      "correctness_changes_v1_to_v2": [
+        {
+          "test_case_id": "squad-572a0a686aef0514001551f0",
+          "question": "According to the humoral theory of immunity, what were the bodies immune agents?",
+          "answer": "According to the humoral theory of immunity, the bodies immune agents were soluble components (molecules) found in the organism’s “humors” rather than its cells.",
+          "gold": [
+            "soluble components",
+            "soluble components (molecules)"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5726f7715951b619008f8391",
+          "question": "How else might a physician take advantage of self-interest?",
+          "answer": "A physician might take advantage of self-interest by diagnosing more conditions than necessary or by exaggerating the seriousness of conditions, as this would lead to increased medication sales, which aligns with their financial self-interest.",
+          "gold": [
+            "avoiding the unnecessary use of medication that may have side-effects",
+            "because he or she can then sell more medications to the patient",
+            "exaggerating their seriousness"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5726f868dd62a815002e9687",
+          "question": "What are examples of clinical services that pharmacists can provide?",
+          "answer": "Examples of clinical services that pharmacists can provide include:\n\n- Thorough analysis of all medication (prescription, non-prescription, and herbals) currently being taken by an individual.\n- Medication reconciliation.\n- Patient education.\n- Medication Therapy Management (MTM).\n\nThese services result in increased patient health outcomes and",
+          "gold": [
+            "the thorough analysis of all medication (prescription, non-prescription, and herbals) currently being taken by an individual",
+            "thorough analysis of all medication (prescription, non-prescription, and herbals) currently being taken by an individual",
+            "thorough analysis of all medication (prescription, non-prescription, and herbals) currently being taken by an individual."
+          ],
+          "v1": "correct",
+          "v2": "partially_correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5726ace8dd62a815002e8c9f",
+          "question": "What did the museum acquire from the Royal College of Science?",
+          "answer": "The museum acquired the Henry Cole wing from the Royal College of Science.",
+          "gold": [
+            "Henry Cole wing"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-56e76abf37bdd419002c3f76",
+          "question": "What, when combined with a large workload, can contribute to occupational stress?",
+          "answer": "Working environment, expectations to substitute, and long hours with a heavy workload can contribute to occupational stress. Therefore, when combined with a large workload, the working environment and expectations to substitute can contribute to occupational stress.",
+          "gold": [
+            "long hours",
+            "organizational change, relationships with students, fellow teachers, and administrative personnel, working environment, expectations to substitute",
+            "organizational change, relationships with students, fellow teachers, and administrative personnel, working environment, expectations to substitute, long hours"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-56e76f7000c9c71400d7712d",
+          "question": "Where are teachers recruited from?",
+          "answer": "The context states that in Germany, teachers are mainly recruited from special university classes called Lehramtstudien (Teaching Education Studies). Therefore, teachers are recruited from special university classes.",
+          "gold": [
+            "Lehramtstudien",
+            "Lehramtstudien (Teaching Education Studies)",
+            "special university classes"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728eb1a3acd2414000e01c9",
+          "question": "Anarchists do not want to accept punishment for what reason?",
+          "answer": "Anarchists do not want to accept punishment because they do not believe in the legitimacy of any government, and therefore see no need to accept punishment for a violation of criminal law that does not infringe the rights of others.",
+          "gold": [
+            "a violation of criminal law that does not infringe the rights of others",
+            "a violation of criminal law that does not infringe the rights of others.",
+            "does not infringe the rights of others",
+            "don't believe in the legitimacy of any government",
+            "see no need to accept punishment for a violation of criminal law that does not infringe the rights of others"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728dddc2ca10214002da9d4",
+          "question": "What is sometimes more effective than civil disobedience at times?",
+          "answer": "Sometimes covert lawbreaking is more effective than civil disobedience at times.",
+          "gold": [
+            "assisting in fabricating evidence or committing perjury",
+            "covert lawbreaking",
+            "fabricating evidence or committing perjury"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728fb6a1d04691400778ef5",
+          "question": "What needs to be avoided with civil disobedience?",
+          "answer": "With civil disobedience, great amounts of it need to be avoided because any great amount of disobedience would undermine the law by encouraging general disobedience which is neither conscientious nor of social benefit.",
+          "gold": [
+            "conscientious lawbreakers",
+            "general disobedience",
+            "great amount of it",
+            "undermine the law by encouraging general disobedience which is neither conscientious nor of social benefit"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        },
+        {
+          "test_case_id": "squad-5728fc9e1d04691400778f15",
+          "question": "Why are people who distribute leaflets inside courthouses not been arrested?",
+          "answer": "People who distribute leaflets inside courthouses are not been arrested because prosecutors have reasoned (correctly) that if they arrest fully informed jury leafleters, the leaflets will have to be given to the leafleters' own jury as evidence.",
+          "gold": [
+            "if they arrest fully informed jury leafleters, the leaflets will have to be given to the leafleter's own jury as evidence",
+            "the leaflets will have to be given to the leafleter's own jury as evidence"
+          ],
+          "v1": "partially_correct",
+          "v2": "correct",
+          "squad_em": false
+        }
+      ]
+    }
+  }
+}

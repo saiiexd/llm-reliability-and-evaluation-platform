@@ -17,7 +17,11 @@ Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation
 | Document | What it is |
 |---|---|
 | [`docs/PROJECT_TECHNICAL_UNDERSTANDING.md`](docs/PROJECT_TECHNICAL_UNDERSTANDING.md) ([PDF](docs/PROJECT_TECHNICAL_UNDERSTANDING.pdf)) | Full technical report: research foundations, architecture and lifecycle diagrams, metric definitions, failure taxonomy, experimental design, data model, implementation audit, related work, risks, roadmap |
-| [`research/experiments/EXP-001_local_rag_reliability/`](research/experiments/EXP-001_local_rag_reliability/) | First real experiment: definition (written before running), results, failure analysis, per-case data, archived runs |
+| [`research/experiments/EXP-001_local_rag_reliability/`](research/experiments/EXP-001_local_rag_reliability/) | Model and retrieval reliability (RQ1, RQ2, RQ4, RQ7): definition (written before running), results, failure analysis, per-case data, archived runs |
+| [`research/experiments/EXP-002_robustness/`](research/experiments/EXP-002_robustness/) | Robustness to controlled perturbations (RQ5): reworded questions, passage order, off-topic passage, answer template |
+| [`research/experiments/EXP-003_judge_rubric_v2/`](research/experiments/EXP-003_judge_rubric_v2/) | Evaluator reliability (RQ3): judge noise on identical answers and the effect of judge rubric v2 |
+| [`research/annotation/`](research/annotation/) | Human-annotation kit (guideline, 238-row sheet, agreement tooling). No labels collected yet |
+| [`docs/submission/`](docs/submission/) | University submission: project report, presentation, figures and console screenshots |
 | [`frontend/README.md`](frontend/README.md) | Console concepts, 5-minute tour, frontend code structure |
 | [`research/project_definition.md`](research/project_definition.md), [`research/notes/`](research/notes/) | Project definition and design notes per component |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |

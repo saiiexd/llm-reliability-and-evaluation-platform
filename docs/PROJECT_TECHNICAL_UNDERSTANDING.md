@@ -1,6 +1,6 @@
 # LLM Reliability & Evaluation Platform — Technical Understanding and Research Architecture Report
 
-**Project:** University capstone (6-member team) · **Repository:** `llm-reliability-and-evaluation-platform`, branch `fix/evaluation-integrity` (commit `7e0604d`, 2026-11-19) · **Prepared from:** direct inspection and execution of the repository.
+**Project:** University capstone (CSR443 Capstone Project-I) · **Repository:** `llm-reliability-and-evaluation-platform` · **Revision:** updated 2026-11-20 for submission (first edition 2026-11-19, commit `9d77f2b`) · **Prepared from:** direct inspection and execution of the repository.
 
 > **How to read this report.** Every factual statement carries one of four labels:
 >
@@ -9,7 +9,9 @@
 > - **[Hypothetical]**: an illustrative example, not a measurement.
 > - **[Recommendation]**: the author's opinion about what to do.
 >
-> All numbers labelled *actual* come from EXP-001: 540 real generations with local models, run on 2026-11-19 (`research/experiments/EXP-001_local_rag_reliability/`). No other numbers in this report are measurements.
+> All numbers labelled *actual* come from the three real-model experiments in `research/experiments/`: EXP-001 (540 real generations with local models, 2026-11-19), EXP-002 (robustness to controlled perturbations, 2026-11-19) and EXP-003 (judge rubric v2 on fixed answers, 2026-11-19/20). No other numbers in this report are measurements.
+>
+> **What changed in the 2026-11-20 revision.** Background jobs, real LLM judges selectable from the API and console, Precision@K, an environment record on every run, repeat consistency (RQ4) and controlled perturbations (RQ5) were implemented after the first edition; EXP-002 and EXP-003 were run; `python run.py` now sets up and starts the whole system. Human labels were **not** collected: validating the judges against humans (RQ3) and the failure labels (RQ6) remains future work.
 
 ## Table of Contents
 
@@ -128,7 +130,7 @@ Each concept below follows the same pattern:
 - **Meaning.** Whether retrieval surfaces the evidence needed to answer.
 - **Importance.** If the evidence is absent, even a perfect generator cannot produce a supported answer.
 - **How it works.** Each retrieved ranked list is compared with a set of relevant chunk ids.
-- **Measurements.** Hit@K, Recall@K, MRR (Section 6). Precision@K is **not implemented** **[Verified]**.
+- **Measurements.** Hit@K, Recall@K, Precision@K, MRR (Section 6) **[Verified]**.
 - **Limitations.**
   - *Strict* labels (only the source paragraph) under-count; *lenient* answer-string containment (the retrieval accuracy used in DPR, Karpukhin et al., 2020) over-counts short answers.
   - EXP-001 reports both: Hit@3 is **86.7%** strict vs **91.7%** lenient **[actual]**.
@@ -221,7 +223,7 @@ Each concept below follows the same pattern:
 
 ## 3. Research Questions and Hypotheses
 
-**Established project objectives** are the seven RQs in the project briefing. **Proposed research directions** are the hypotheses and designs below; only those tested in EXP-001 have results.
+**Established project objectives** are the seven RQs in the project briefing. **Proposed research directions** are the hypotheses and designs below; only those tested in EXP-001, EXP-002 and EXP-003 have results.
 
 ```mermaid
 flowchart LR
@@ -242,7 +244,7 @@ flowchart LR
     ROB["Perturbation outcome consistency"]
     CAT["Failure category distribution"]
     LAT["Latency, tokens, attempts"]
-    HUM["Accuracy vs human labels (planned)"]
+    HUM["Accuracy vs human labels (tooling built; labels not collected)"]
   end
   RQ1 --> PR
   RQ2 --> RET
@@ -257,16 +259,16 @@ flowchart LR
   classDef planned fill:#ffffff,stroke:#9ca3af,stroke-dasharray:6 4,color:#6b7280;
   class HUM planned;
 ```
-*Figure 1. Research question to metric mapping. Solid arrows: metric implemented [Verified]. Dashed: requires human labels, which do not exist yet (planned).*
+*Figure 1. Research question to metric mapping. Solid arrows: metric implemented [Verified]. Dashed: requires human labels. The export and agreement tooling exists; the labels themselves have not been collected (future work).*
 
 | RQ | Candidate hypothesis | Independent variable(s) | Dependent variable(s) | Controlled variables | Method | Measurable outcome | Status |
 |---|---|---|---|---|---|---|---|
 | RQ1 Model reliability | A 4B model answers more questions correctly than a 1B model under identical retrieval | Generator model | Per-evaluator pass rate | Dataset version, retrieval config, prompt, evaluators, judge | Paired runs on the same questions; exact McNemar test | Discordant-pair counts, p-value | **Tested (EXP-001), not significant**: 35 vs 30 correct, p = 0.27 **[actual]**, and confounded by self-judging |
 | RQ2 Retrieval effectiveness | (a) Retrieval improves correctness over closed book; (b) top-3 ≥ top-1 | Retrieval on/off; *k* | Pass rate; correctness given hit vs miss | Model, prompt format, evaluators, corpus | Paired arms; conditional analysis | Δ pass rate, McNemar p | **(a) Supported**: 8 → 35 / 60, p = 4.6e-7. **(b) Not demonstrated**: p = 0.23 **[actual]** |
-| RQ3 Evaluator reliability | Exact match underestimates correctness; agreement with the judge is moderate; the judge agrees with humans ≥ X% | Evaluator | Agreement, κ, accuracy vs human | Same answers | Pairwise agreement on identical outputs; human annotation | κ, confusion matrix | κ measured (0.44–0.50 EM vs judge) **[actual]**; human validation **planned** |
+| RQ3 Evaluator reliability | Exact match underestimates correctness; agreement with the judge is moderate; the judge agrees with humans ≥ X% | Evaluator | Agreement, κ, accuracy vs human | Same answers | Pairwise agreement on identical outputs; re-judging fixed answers (EXP-003); human annotation | κ, confusion matrix | κ measured (0.44–0.50 EM vs judge) **[actual]**; judge noise and rubric v2 measured in EXP-003 (§6.6) **[actual]**; human validation: tooling built, labels **not collected** |
 | RQ4 Output consistency | T = 0 runs are identical; T = 0.8 changes wording more than verdicts | Temperature, repetition | Identical-output rate, verdict-flip rate | Everything else | Repeated runs of one experiment | Rates per question | **Tested**: 57/60 identical at T = 0; 50/60 identical and 1 verdict flip at T = 0.8 **[actual]** |
-| RQ5 Robustness | Paraphrasing questions or reordering context changes verdicts on < 10% of cases | Perturbation type | Outcome consistency | Model, retrieval, evaluators | Baseline/perturbation pairs (`perturbation_of` metadata) | Consistency rate, category transitions | Mechanism **implemented**; real experiment **not yet run** |
-| RQ6 Failure attribution | Rule-based categories match human root-cause judgements on ≥ 70% of failed cases | Diagnosis rule set | Agreement with human attribution | Same failed cases | Human annotation of cause | Agreement, κ | Distribution measured **[actual]**; validity **not yet measured** |
+| RQ5 Robustness | Paraphrasing questions or reordering context changes verdicts on < 10% of cases | Perturbation type | Outcome consistency | Model, retrieval, evaluators | Baseline/perturbation pairs (`perturbation_of` metadata) | Verdict-flip rate vs a noise floor, Wilson CI, McNemar | **Tested (EXP-002)**: noise floor 1.7%; reversed order 5.0%, off-topic passage 6.7% (H1, H2 supported); reworded question 19.3% (H3 supported descriptively); free-form answer template: EM 30.0% → 1.7%, judge unchanged (H4 partly supported) **[actual]** |
+| RQ6 Failure attribution | Rule-based categories match human root-cause judgements on ≥ 70% of failed cases | Diagnosis rule set | Agreement with human attribution | Same failed cases | Human annotation of cause | Agreement, κ | Distribution measured **[actual]**; validity **not measured** (needs human cause labels; future work) |
 | RQ7 Operational performance | Adding retrieved context increases prompt tokens and generation latency roughly with context size | Retrieval, model | Latency (ms), tokens | Hardware, server | Telemetry from provider adapters | Median and p90 | **Measured**: qwen median 119 ms closed vs 350 ms top-3; ~65 vs ~500 tokens **[actual]** |
 
 ## 4. System Architecture
@@ -282,7 +284,7 @@ flowchart TB
   end
   subgraph API["API layer · FastAPI · src/llm_reliability/api"]
     direction LR
-    ROUTERS["9 routers<br/>experiments, runs, benchmarks,<br/>diagnostics, rag, robustness,<br/>analytics, providers, health"] --> REG["Allowlisted registries<br/>adapters + evaluators"]
+    ROUTERS["11 routers<br/>experiments, jobs, runs, benchmarks,<br/>datasets, diagnostics, rag, robustness,<br/>analytics, providers, health"] --> REG["Allowlisted registries<br/>adapters + evaluators<br/>(incl. live models and judges)"]
     ROUTERS --> SVC["services.py<br/>DiagnosticsService"]
   end
   subgraph CORE["Domain core"]
@@ -292,15 +294,15 @@ flowchart TB
   end
   subgraph ADP["Model adapters · ModelAdapter interface"]
     direction LR
-    MOCK["MockAdapter<br/>(simulated)"] ~~~ RAG["RagPipeline<br/>Retriever + generator"] ~~~ PT["PromptTemplateAdapter<br/>(closed book)"] ~~~ OAI["OpenAIProviderAdapter<br/>OpenAI / Ollama / vLLM"]
+    MOCK["MockAdapter<br/>(simulated)"] ~~~ RAG["RagPipeline<br/>Retriever + generator"] ~~~ PT["PromptTemplateAdapter<br/>(closed book)"] ~~~ OAI["OpenAIProviderAdapter<br/>OpenAI / Ollama / vLLM"] ~~~ REP["ReplayAdapter<br/>(re-judge recorded answers)"]
   end
   subgraph STORE["Persistence and data"]
     direction LR
     REPO[("LocalFileExperimentRepository<br/>JSON, atomic writes")] ~~~ DATA[("data/benchmarks<br/>SQuAD v1.1 subset")]
   end
-  subgraph PLAN["Proposed, not implemented"]
+  subgraph PLAN["Not implemented / not done"]
     direction LR
-    ASYNC["Async job runner"]:::planned ~~~ HUMAN["Human annotation +<br/>judge validation"]:::planned ~~~ REALREG["Real judges in<br/>API registry"]:::planned
+    HUMAN["Human labels for<br/>judge validation"]:::planned ~~~ NLI["Claim-level (NLI)<br/>faithfulness"]:::planned ~~~ DB["SQLite store,<br/>multi-user"]:::planned
   end
   FE -->|"HTTP /api/v1"| API
   API -->|"build + call"| CORE
@@ -310,7 +312,7 @@ flowchart TB
   STORE ~~~ PLAN
   classDef planned fill:#ffffff,stroke:#9ca3af,stroke-dasharray:6 4,color:#6b7280;
 ```
-*Figure 2. High-level architecture, one layer per row. Solid boxes are implemented and were exercised in this audit; dashed grey boxes are proposed, not implemented. Arrows show call direction. LLM judges inside the evaluators also call the provider adapters, and study scripts read `data/benchmarks` directly.*
+*Figure 2. High-level architecture, one layer per row. Solid boxes are implemented and were exercised in this audit; dashed grey boxes are not implemented (human labels: the tooling exists, the labels were not collected). Arrows show call direction. LLM judges inside the evaluators also call the provider adapters, and study scripts read `data/benchmarks` directly.*
 
 Key interfaces **[Verified]**:
 
@@ -468,7 +470,7 @@ flowchart TB
   end
   subgraph RET["Retrieval vs ground truth"]
     direction LR
-    HIT["Hit@K"] ~~~ REC["Recall@K"] ~~~ MRR["MRR"] ~~~ PK["Precision@K<br/>(not implemented)"]:::missing
+    HIT["Hit@K"] ~~~ REC["Recall@K"] ~~~ MRR["MRR"] ~~~ PK["Precision@K"]
   end
   subgraph RUNS["Run vs run"]
     direction LR
@@ -478,10 +480,14 @@ flowchart TB
     direction LR
     LAT["Latency"] ~~~ TOK["Token usage"]
   end
-  REF ~~~ CTX ~~~ RET ~~~ RUNS ~~~ OPS
+  subgraph HUMAN["Evaluator vs human labels"]
+    direction LR
+    HA["Judge / EM accuracy vs humans<br/>(tooling built, labels not collected)"]:::missing
+  end
+  REF ~~~ CTX ~~~ RET ~~~ RUNS ~~~ OPS ~~~ HUMAN
   classDef missing fill:#ffffff,stroke:#9ca3af,stroke-dasharray:6 4,color:#6b7280;
 ```
-*Figure 7. Evaluation methods grouped by what they compare. The left-to-right chain in the first group goes from strict surface matching to model-based judgement. Dashed: not implemented.*
+*Figure 7. Evaluation methods grouped by what they compare. The left-to-right chain in the first group goes from strict surface matching to model-based judgement. Dashed: not done (the human labels were not collected).*
 
 ### 6.3 Metric reference table
 
@@ -489,14 +495,14 @@ flowchart TB
 |---|---|---|---|---|---|
 | **Exact match** | Surface identity with one reference | `normalize(output) == normalize(reference)`, where normalization covers case and whitespace only | 1 = identical text | Rejects correct paraphrases and extra words. In EXP-001 it never passed an answer the judge failed **[actual]**. | `evaluation/evaluators.py:ExactMatchEvaluator`, `normalization.py` |
 | **SQuAD EM / F1** | Normalized overlap with *any* gold answer | See formulas below | EM = 1 exact after normalization; F1 near 1 means high token overlap | Lexical; a right span inside a wrong sentence can score high F1 | `evaluation/squad_match.py` |
-| **Semantic similarity** | Embedding similarity to the reference | BERTScore F1 ≥ threshold (0.85) | High similarity | Similar ≠ correct (one changed number). **In the API registry the backend is a fake** (string equality) and is labelled simulated. Real BERTScore needs the `semantic` extra and was **not run**. | `evaluation/semantic_similarity.py` |
-| **Correctness judge** | Factual agreement with the reference, per a rubric | Judge returns `correct` / `partially_correct` / `incorrect`; pass only for `correct` | Pass = judge says correct | Judge bias; sees only the first gold answer; not validated vs humans | `evaluation/llm_judge.py:LLMJudgeEvaluator` |
-| **Faithfulness** | Support of the answer by retrieved context | Judge returns `supported` / `unsupported` / `contradicted` / `undetermined` (`undetermined` → `passed = None`) | `supported` | Labels abstentions `supported` (8/8 in EXP-001) **[actual]** | `rag/faithfulness_judge.py` |
-| **Precision@K** | Share of retrieved chunks that are relevant | $\frac{\lvert R \cap T_k\rvert}{k}$ | High = little noise | **Not implemented** **[Verified]** | — |
+| **Semantic similarity** | Embedding similarity to the reference | BERTScore F1 ≥ threshold (0.85) | High similarity | Similar ≠ correct (one changed number). **In the API registry the backend is a fake** (string equality) and is labelled simulated. Real BERTScore needs the `semantic` extra; it is covered by opt-in integration tests, not by the default suite or any experiment. | `evaluation/semantic_similarity.py` |
+| **Correctness judge** | Factual agreement with the reference, per a rubric | Judge returns `correct` / `partially_correct` / `incorrect`; pass only for `correct` | Pass = judge says correct | Judge bias; rubric v1 sees only the first gold answer (v2 lists all accepted answers, see §6.6); not validated vs humans | `evaluation/llm_judge.py:LLMJudgeEvaluator` |
+| **Faithfulness** | Support of the answer by retrieved context | Judge returns `supported` / `unsupported` / `contradicted` / `undetermined` (`undetermined` → `passed = None`) | `supported` | Rubric v1 labels abstentions `supported` (8/8 in EXP-001) **[actual]**; v2 adds `no_claim` (§6.6) | `rag/faithfulness_judge.py` |
+| **Precision@K** | Share of retrieved chunks that are relevant | $\frac{\lvert R \cap T_k\rvert}{k}$ | High = little noise | With one relevant chunk per question it is at most 1/k | `rag/evaluators.py:PrecisionAtKEvaluator` |
 | **Recall@K** | Share of relevant chunks retrieved | $\frac{\lvert R \cap T_k\rvert}{\lvert R\rvert}$ | 1 = all relevant retrieved | Equals Hit@K when there is one relevant chunk (EXP-001: 59/60 cases) | `rag/evaluators.py:RecallAtKEvaluator` |
 | **Hit@K** | Any relevant chunk in the top *k* | $\mathbb{1}[R \cap T_k \neq \emptyset]$ | 1 | Depends on the relevance labelling rule | `rag/evaluators.py:HitAtKEvaluator` |
 | **MRR** | How early the first relevant chunk appears | See formula below | 1 = rank 1 | Only first hit counts; 0 if not retrieved | `rag/evaluators.py:MeanReciprocalRankEvaluator`, mean in `rag/summary.py` |
-| **Repeated-run consistency** | Stability across identical runs | Share of questions whose normalized outputs are identical across all *R* runs; verdict-flip rate | High at T = 0 | Wording changes can preserve correctness | `scripts/analyze_reliability_study.py`; perturbation consistency in `diagnostics/robustness.py` |
+| **Repeated-run consistency** | Stability across identical runs | Share of questions whose normalized outputs are identical across all *R* runs; verdict-flip rate | High at T = 0 | Wording changes can preserve correctness | `analytics/consistency.py` (API `/analytics/consistency`, console *Consistency* panel); perturbation consistency in `diagnostics/robustness.py` |
 | **Latency** | Time of the successful generation attempt | `perf_counter` around the successful attempt; total incl. retries kept as `total_elapsed_ms` | Low median and p90 | Hardware-specific; cold model loads inflate max | `providers/base.py:BaseProviderAdapter.generate` |
 | **Token usage** | Prompt, completion and total tokens | As reported by the provider; `token_source` = `provider_reported` or `unavailable` (never estimated) | Lower cost | Mock adapters report none | `providers/base.py`, `openai_provider.py` |
 
@@ -548,6 +554,40 @@ xychart-beta
   bar [80.6, 4.2, 65.4, 12.5]
 ```
 *Figure 9. Correctness conditional on strict retrieval hit (actual). When the source passage is not retrieved, the model is almost never judged correct. The hit groups at k = 1 and k = 3 are different subsets of questions, so they should not be compared with each other.*
+
+### 6.6 Evaluating the evaluator: judge noise and rubric v2 (EXP-003, actual)
+
+EXP-001 found three problems with the LLM judges: abstentions labelled `supported` (E1), surface variants of a gold answer marked `partially_correct` because rubric v1 shows only the first gold answer (E2), and one truncated judge output (E3). EXP-003 re-judged the **recorded** answers of four runs, using `ReplayAdapter`, so no answer was regenerated. Each source was judged twice: with the original v1 rubric again, which measures judge noise on identical inputs, and with the revised v2 rubric. The hypotheses were committed before any v2 verdict existed (`research/experiments/EXP-003_judge_rubric_v2/`).
+
+| Source (answers fixed) | Judge noise: v1 vs v1 again | Correct: v1 → v2 | Flips →fail / →pass | McNemar p | κ vs SQuAD EM: v1 → v2 |
+|---|---|---|---|---|---|
+| EXP-001 qwen-rag-k3 | 0 / 60 | 35 → 44 | 0 / 9 | 0.004 | 0.45 → 0.44 |
+| EXP-001 gemma-rag-k3 | 0 / 60 | 30 → 35 | 0 / 5 | 0.06 | 0.60 → 0.71 |
+| EXP-001 qwen-closed | 0 / 60 | 8 → 12 | 0 / 4 | 0.13 | 0.63 → 0.44 |
+| EXP-002 freeform | 0 / 60 | 39 → 47 | 1 / 9 | 0.02 | 0.02 → 0.01 |
+
+**Findings [actual].**
+
+- **The judge is deterministic on identical inputs.** There were 0 changes in 240 correctness and 168 faithfulness verdicts. Verdict changes in EXP-002 therefore come from changed answers, not from judge randomness.
+- **E1 is fixed.** All 8 abstentions went from `supported` to `no_claim`. However, 11 of 172 non-abstaining answers (6.4%) were also labelled `no_claim`, above the pre-registered 5% bound. Five of the 11 are abstentions in other words ("You do not know."); five are short, substantive answers wrongly labelled (e.g. "Graph isomorphism problem").
+- **v2 is more lenient, almost only in one direction**: 27 new passes and 1 new failure. Eight of the new passes are answers SQuAD EM also accepts (the E2 surface variants). The other 19 are mostly sentences that contain the gold answer. Because EM rejects those, κ with EM rose for only one of four sources.
+- **E3 could not be tested.** There were 0 judge failures in all 8 arms, under v1 as well as v2.
+
+**What cannot be concluded.** Whether v2 is *more accurate* than v1 needs human correctness labels for the 28 changed verdicts. The platform has the annotation sheet and agreement tooling (`research/annotation/`), but those labels were not collected. Runs judged with v1 and v2 must not be compared with each other; the rubric version is part of each run's evaluator configuration.
+
+### 6.7 Robustness to controlled perturbations (EXP-002, actual)
+
+EXP-002 changed one thing at a time on the qwen3:4b-instruct top-3 RAG setup (n = 60) and measured the share of questions whose judge verdict differs from the unchanged baseline. A second unchanged baseline run gives the noise floor. The design was committed before any run, and the paraphrases were generated once and frozen; they were checked for meaning by an AI assistant, not a human.
+
+| Change | Verdict flips (→fail / →pass) | Flip rate [95% Wilson CI] | McNemar p |
+|---|---|---|---|
+| None (noise floor, second baseline run) | 0 / 1 | 1.7% [0.3, 8.9] | 1.00 |
+| Retrieved passages in reverse order | 0 / 3 | 5.0% [1.7, 13.7] | 0.25 |
+| Off-topic passage placed first | 3 / 1 | 6.7% [2.6, 15.9] | 0.63 |
+| Reworded question (n = 57 same-meaning pairs) | 7 / 4 | 19.3% [11.1, 31.3] | 0.55 |
+| Free-form answer template | 3 / 7 | 16.7% [9.3, 28.0] | 0.34 |
+
+Passage order and an off-topic passage moved few verdicts (H1, H2 supported). Rewording changed the retrieved set for 42 of 57 questions and about one verdict in five, with no significant net effect (H3 supported descriptively). The free-form template collapsed exact match from 30.0% to 1.7% while the judge's correct rate did not fall (H4 partly supported), which shows that lexical metrics measure answer format as much as correctness. Details: `research/experiments/EXP-002_robustness/results.md`.
 
 ## 7. Failure Taxonomy
 
@@ -776,54 +816,67 @@ erDiagram
 On 2026-11-19 the audit:
 
 - read the source;
-- ran the full test suites (backend: **473 passed, 3 skipped**; frontend: **52 passed**);
+- ran the full test suites (then: backend 473 passed, 3 skipped; frontend 52 passed);
 - ran ruff and mypy (clean);
 - did a clean-clone install and test;
 - swept every GET route over seeded data, a crashed run and a benchmark (**0 server errors**);
 - drove every console page in live and demo modes in headless Firefox (**0 console errors**);
 - ran EXP-001 against real local models (540 generations).
 
-Test functions per backend area (`def test_` count):
+The 2026-11-20 revision re-ran everything on the submitted code:
+
+- backend: **571 passed, 7 skipped** (opt-in integration tests); ruff and mypy clean;
+- frontend: **66 passed**; ESLint clean; production build succeeds;
+- `python run.py` from a fresh clone (with uv and with the pip fallback): setup, demo data, both servers, busy-port detection and clean shutdown;
+- real-model runs through the API on Ollama: closed book, and top-3 retrieval with both LLM judges (rubric v2);
+- EXP-002 and EXP-003 completed.
+
+Test functions per backend area (`def test_` count, 2026-11-20):
 
 | Area | Count |
 |---|---|
-| evaluation | 127 |
-| rag | 127 |
-| experiments | 70 |
-| api | 54 |
+| evaluation | 145 |
+| rag | 140 |
+| experiments | 76 |
+| api | 71 |
+| analytics | 65 |
 | diagnostics | 41 |
-| analytics | 29 |
 | reliability | 15 |
 | providers | 10 |
+| datasets | 4 |
+| environment | 2 |
 
 ### 10.2 Capability matrix
 
 | Capability | Status | Evidence (files, tests) | Known limitations |
 |---|---|---|---|
-| Experiment definition, dataset versioning, fingerprints | **Implemented and verified** | `experiments/models.py`, `fingerprint.py`; `tests/experiments/*` | Code version not recorded by the API path |
+| Experiment definition, dataset versioning, fingerprints | **Implemented and verified** | `experiments/models.py`, `fingerprint.py`; `tests/experiments/*` | — |
+| Environment record per run (git commit, Python, library versions) | **Implemented and verified** | `experiments/environment.py`; `tests/test_environment.py`; shown in the console's reproducibility record | Model weights identified by name, not digest, for API runs |
 | Atomic JSON persistence | **Implemented and verified** | `local_repository.py`; `tests/experiments/test_local_repository.py` | Lists parse every file per request |
 | Execution/evaluation separation, explicit evaluator statuses | **Implemented and verified** | `evaluation/models.py`; `tests/evaluation/test_pass_rate_consistency.py` | Any-fail case policy |
 | Exact match, SQuAD EM/F1 | **Implemented and verified** | `evaluators.py`, `squad_match.py`; `tests/evaluation/test_squad_match_and_prompting.py` | Lexical only |
-| LLM correctness and faithfulness judges (real model) | **Implemented and verified** (study script) | `llm_judge.py`, `faithfulness_judge.py`; EXP-001 | Not selectable as real judges from the API/console (registry uses canned fakes) |
-| Semantic similarity (BERTScore) | **Implemented but not independently verified** | `semantic_similarity.py:BertScoreBackend`; integration test skipped | API registry uses a fake backend (labelled simulated) |
+| LLM correctness and faithfulness judges (real model), rubrics v1 and v2 | **Implemented and verified** | `llm_judge.py`, `faithfulness_judge.py`; EXP-001, EXP-003; API runs with `judge_model_id` | Not validated against humans; without a judge model the API uses a canned demo judge (labelled simulated) |
+| Semantic similarity (BERTScore) | **Implemented; opt-in integration tests only** | `semantic_similarity.py:BertScoreBackend`; skipped in the default suite | API registry uses a fake backend (labelled simulated) |
 | Retrieval: chunking, embeddings, cosine top-k | **Implemented and verified** | `rag/*`; EXP-001 with `nomic-embed-text` | Fixed-size chunking only |
 | SentenceTransformer embeddings | **Implemented but not independently verified** | `rag/embeddings.py`; opt-in test skipped | Heavy dependency |
-| Hit@K, Recall@K, MRR | **Implemented and verified** | `rag/evaluators.py`; `tests/rag/*` | Depend on relevance labels |
-| Precision@K, graded context relevance, answer relevance | **Not implemented** | — | — |
+| Hit@K, Recall@K, Precision@K, MRR | **Implemented and verified** | `rag/evaluators.py`; `tests/rag/*` | Depend on relevance labels |
+| Graded context relevance, answer relevance | **Not implemented** | — | — |
 | Faithfulness via NLI / claim extraction | **Not implemented** | `diagnostics/evidence.py` is sentence-level lexical only | — |
 | Failure diagnosis and taxonomy | **Implemented and verified** | `diagnostics/diagnosis.py`; `tests/diagnostics/test_diagnosis.py` | Validity vs humans unknown; disagreement rule too coarse |
-| Robustness pairs (6 perturbation types) | **Partially implemented** | `diagnostics/robustness.py`; demo dataset has one `question_rewording` pair | No perturbation generator; no real robustness experiment yet |
-| Repeated-run consistency | **Implemented and verified** (analysis script) | `scripts/analyze_reliability_study.py`; EXP-001 | Not exposed as an API metric |
+| Controlled perturbations (reworded question, context order, off-topic passage, answer template) | **Implemented and verified** | `diagnostics/robustness.py`, `rag/pipeline.py`, `scripts/build_paraphrase_set.py`; EXP-002 | Paraphrases are model-generated and were checked by an AI assistant, not a human |
+| Repeated-run consistency | **Implemented and verified** | `analytics/consistency.py`; API `/analytics/consistency`; console *Consistency* panel; EXP-001 | — |
 | Evaluator agreement + Cohen's κ | **Implemented and verified** | `analytics/agreement.py`; `tests/analytics/test_agreement.py`; API + console panel | No human reference |
 | Run comparison with compatibility classification | **Implemented and verified** | `analytics/comparison.py`; console "Pick two runs" | Two runs at a time in the UI |
 | Benchmarks (adapters × repetitions) | **Implemented and verified** | `api/routers/benchmarks.py`; `tests/api/test_benchmarks.py` | Synchronous HTTP |
-| OpenAI-compatible local models (Ollama) | **Implemented and verified** | `openai_provider.py` (`use_request_model`); API run verified against Ollama | Base URL from process environment only |
+| Background jobs with progress | **Implemented and verified** | `api/jobs.py`, `api/routers/jobs.py`; console run progress | In-process; jobs are lost if the server restarts |
+| One-command setup and start | **Implemented and verified** (Linux) | `run.py`; fresh-clone test | Not tested on Windows or macOS |
+| OpenAI-compatible local models (Ollama) | **Implemented and verified** | `openai_provider.py` (`use_request_model`); API runs verified against Ollama | Base URL from environment or `.env`; `run.py` sets it when Ollama is running |
 | Hosted OpenAI API (gpt-4o-mini, gpt-4o) | **Implemented but not independently verified** | Offline tests with a fake client (`tests/providers/test_openai_provider.py`) | No real API call made |
 | Credential protection | **Implemented and verified** | `api/schemas/common.py:find_credential_keys`; tests | Key-name heuristic |
 | Simulated-data labelling | **Implemented and verified** | `ExperimentRun.simulated_components`; `frontend/src/components/SimulatedNotice.tsx` | Relies on fakes marking themselves |
-| Research console (4 sections) | **Implemented and verified** | `frontend/src/pages/*`; 52 Vitest tests; browser pass | Fixtures regenerate with random ids |
-| Async execution / job queue | **Planned** | Roadmap only | — |
-| Human annotation and judge validation | **Planned** | `per_case.csv` has empty `human_correct` column | — |
+| Research console (4 sections) | **Implemented and verified** | `frontend/src/pages/*`; 66 Vitest tests; browser pass | Fixtures regenerate with random ids |
+| Human annotation tooling (export, guideline, agreement) | **Implemented and verified** | `analytics/human_agreement.py`; `research/annotation/` | — |
+| Human labels and judge validation | **Not done** | 238-row sheet exported; 0 rows labelled | RQ3 human validation and RQ6 validity are future work |
 | Authentication / multi-user | **Not implemented** | — | Local research tool |
 | Teammates' unpushed work, behaviour on Windows/macOS | **Unknown** | Not inspectable from this repository | — |
 
@@ -890,16 +943,16 @@ Ranked by how directly each risk could invalidate a research conclusion.
 
 | # | Severity | Area | Risk | How it could compromise conclusions | Mitigation |
 |---|---|---|---|---|---|
-| 1 | **Critical** | LLM-as-a-judge reliability | Judge accuracy unknown (no human labels); self-judging in EXP-001 | Every "correct" rate and model comparison inherits judge error and bias | Human annotation of ≥ 100 answers; neutral judge; report judge-vs-human κ |
-| 2 | **Critical** | Evaluation correctness | Faithfulness rubric labels abstentions `supported` | Faithfulness rates inflated, especially for models that abstain often | Rubric v2 with `no_claim`; re-judge stored outputs |
+| 1 | **Critical** | LLM-as-a-judge reliability | Judge accuracy unknown (no human labels); self-judging in EXP-001 and EXP-003; v2 more lenient than v1 (EXP-003) | Every "correct" rate and model comparison inherits judge error and bias | Human annotation of ≥ 100 answers; neutral judge; report judge-vs-human κ |
+| 2 | **High** (was Critical) | Evaluation correctness | Rubric v1 labels abstentions `supported`; v2 fixes this but labels some short answers `no_claim` (EXP-003) | Faithfulness rates inflated (v1) or slightly deflated (v2) | Use v2; revise it so noun-phrase answers count as claims; never mix v1 and v2 runs |
 | 3 | **High** | Statistical validity | n = 60 per arm; 8 tests without correction | Small effects are undetectable; false positives possible | Power planning; pre-registered contrasts; correction or Bayesian estimates |
 | 4 | **High** | Metric definitions | Any-fail case verdict and the diagnosis "disagreement" rule are dominated by exact match | Headline pass rate and category counts reflect formatting, not correctness | Declare a primary correctness evaluator per experiment |
 | 5 | **High** | Retrieval/generation separation | Strict relevance labels (source paragraph only) | Some generation failures may really be label artefacts, and vice versa | Report strict and lenient; graded relevance labels |
 | 6 | **Medium** | Data integrity | Fakes must self-mark to be labelled simulated | A new fake without markers would be read as real | Test that every registry fake sets a marker |
-| 7 | **Medium** | Reproducibility | API runs do not record code commit or model digests; T = 0 is not deterministic | A rerun may be attributed to the wrong environment | Record environment per run in the API; archive outputs |
+| 7 | **Medium** | Reproducibility | Model weights are identified by name, not digest, in API runs; generation at T = 0 is not fully deterministic (judging was, in EXP-003) | A rerun may use different weights under the same name | Record model digests; archive outputs (done for EXP-001–003) |
 | 8 | **Medium** | Model-provider variability | Hosted models change behind stable names | Longitudinal comparisons confounded | Record `system_fingerprint`; prefer pinned local models for core studies |
 | 9 | **Medium** | API/frontend consistency | The client maps some fields by hand (`frontend/src/api/client.ts`) | Fields can be silently dropped, as happened with kappa and telemetry | Generate types from OpenAPI, or add contract tests per endpoint |
-| 10 | **Low–Medium** | Scalability | JSON files parsed per list request; synchronous execution | UI slows with thousands of runs; long runs block a request | SQLite repository; background jobs |
+| 10 | **Low–Medium** | Scalability | JSON files parsed per list request; in-process background jobs | UI slows with thousands of runs; a server restart loses running jobs | SQLite repository; persistent job queue |
 | 11 | **Low** | Security | Local tool without auth; credential detection by key name | Secrets under unusual key names could be persisted | Server-side provider config only; deny `extra_params` keys outside an allowlist |
 
 ## 13. Visual System Understanding (Figure Index)
@@ -915,93 +968,93 @@ Ranked by how directly each risk could invalidate a research conclusion.
 | 7 | Experiment and result data model | Figure 11 (§9.1) |
 | 8 | Research question-to-metric mapping | Figure 1 (§3) |
 | 9 | Current implementation vs proposed capabilities | Figure 12 (below) |
-| 10 | Four-to-five-month roadmap | Figure 13 (§14) |
+| 10 | Future-work roadmap | Figure 13 (§14) |
 | — | Actual EXP-001 charts | Figures 8 and 9 (§6.5) |
 
 ```mermaid
 flowchart LR
   subgraph V["Implemented and verified"]
     direction TB
-    v1["Versioned datasets + fingerprints"] ~~~ v2["Execution guards + provenance"] ~~~ v3["Exact match, SQuAD EM/F1"] ~~~ v4["Real LLM judges (study script)"] ~~~ v5["Hit@K, Recall@K, MRR"] ~~~ v6["Diagnosis + taxonomy"] ~~~ v7["Agreement + kappa"] ~~~ v8["Run comparison + benchmarks"] ~~~ v9["Local models via Ollama"] ~~~ v10["Console + simulated labels"]
+    v1["Versioned datasets + fingerprints"] ~~~ v2["Execution guards + environment record"] ~~~ v3["Exact match, SQuAD EM/F1"] ~~~ v4["Real LLM judges, rubric v1/v2"] ~~~ v5["Hit@K, Recall@K, Precision@K, MRR"] ~~~ v6["Diagnosis + taxonomy"] ~~~ v7["Agreement + kappa, consistency"] ~~~ v8["Perturbations, comparison, benchmarks"] ~~~ v9["Local models via Ollama, background jobs"] ~~~ v10["Console + one-command run"]
   end
   subgraph U["Implemented, not independently verified"]
     direction TB
-    u1["Hosted OpenAI API"] ~~~ u2["BERTScore similarity"] ~~~ u3["SentenceTransformer embeddings"]
+    u1["Hosted OpenAI API"] ~~~ u2["BERTScore similarity (opt-in tests)"] ~~~ u3["SentenceTransformer embeddings"]
   end
-  subgraph P["Partially implemented"]
+  subgraph P["Partially done"]
     direction TB
-    p1["Robustness pairs (no generator)"] ~~~ p2["Real judges in console (fakes only)"] ~~~ p3["Context utilisation (lexical only)"]
+    p1["Human annotation (tooling only, no labels)"] ~~~ p3["Context utilisation (lexical only)"]
   end
-  subgraph N["Planned / not implemented"]
+  subgraph N["Not implemented"]
     direction TB
-    n1["Human annotation + judge validation"] ~~~ n2["Precision@K, context relevance"] ~~~ n3["NLI / claim-level faithfulness"] ~~~ n4["Async execution, SQLite store"]
+    n2["Graded context relevance"] ~~~ n3["NLI / claim-level faithfulness"] ~~~ n4["SQLite store, persistent jobs"]
   end
   V ~~~ U ~~~ P ~~~ N
   classDef planned fill:#ffffff,stroke:#9ca3af,stroke-dasharray:6 4,color:#6b7280;
   classDef partial fill:#f6f7f9,stroke:#8aa1bf,stroke-dasharray:3 3;
-  class n1,n2,n3,n4 planned;
-  class p1,p2,p3,u1,u2,u3 partial;
+  class n2,n3,n4 planned;
+  class p1,p3,u1,u2,u3 partial;
 ```
-*Figure 12. Implemented vs proposed capabilities. The status of each item and its evidence are in the §10.2 matrix.*
+*Figure 12. Implemented vs not yet implemented capabilities at submission (2026-11-20). The status of each item and its evidence are in the §10.2 matrix.*
 
 ## 14. Project Roadmap
 
+**Done by submission (2026-11-20) [Verified].** The integrity fixes; EXP-001 (model and retrieval, 540 generations); real judges, background jobs, Precision@K and the environment record in the API and console; repeat consistency (RQ4); controlled perturbations and EXP-002 (RQ5); judge rubric v2 and EXP-003 (RQ3, judge noise and rubric effect); the human-annotation kit; one-command setup and start.
+
+**Future work.** The plan below is a [Recommendation] for a next phase (for example Capstone Project-II). Validation comes first, because every later conclusion depends on evaluator validity.
+
 ```mermaid
 gantt
-  title Capstone roadmap (late Nov 2026 to Apr 2027)
+  title Future work (proposed)
   dateFormat YYYY-MM-DD
   axisFormat %b %d
   todayMarker off
-  section Integrity
-  Review and merge evaluation-integrity branch :m1, 2026-11-23, 10d
   section Validation (RQ3, RQ6)
-  Annotation guideline + pilot (20 cases)      :a1, 2026-11-30, 7d
-  Human labels for 360 EXP-001 answers (2 annotators) :a2, after a1, 21d
-  EXP-002 judge validity, rubric v2, neutral judge    :a3, after a2, 14d
-  section Experiments (RQ1, RQ2, RQ5)
-  Perturbation generator (paraphrase, reorder, distractor) :e1, 2026-12-14, 21d
-  EXP-003 robustness                           :e2, after e1, 14d
-  EXP-004 model comparison, larger n, neutral judge :e3, 2027-01-25, 21d
-  section Implementation
-  Real judges in API behind opt-in; async runs :i1, 2026-12-21, 28d
-  Precision@K and graded context relevance     :i2, 2027-01-18, 14d
-  Primary-evaluator policy + diagnosis rule update :i3, 2027-02-01, 10d
-  section Documentation and demo
-  Related-work and methods chapters            :d1, 2027-02-15, 21d
-  Results, limitations, defence rehearsal      :d2, 2027-03-08, 28d
-  Final demonstration                          :milestone, d3, 2027-04-05, 1d
+  Human labels for the 238-row sheet, 2 annotators on overlap :a1, 2027-01-04, 21d
+  Judge v1 vs v2 accuracy vs humans; failure-label validity   :a2, after a1, 14d
+  section Evaluators
+  Faithfulness rubric v3 (noun phrases are claims); neutral judge family :b1, 2027-01-18, 14d
+  section Experiments (RQ1, RQ2)
+  EXP-004 model comparison, n 200+, neutral judge :e1, after a2, 21d
+  section Platform
+  SQLite store, persistent jobs, generated API types           :p1, 2027-02-01, 28d
+  section Write-up
+  Results, limitations, defence                                :d1, 2027-03-08, 28d
 ```
-*Figure 13. Proposed roadmap [Recommendation]. Validation work (human labels) starts first because every later conclusion depends on evaluator validity.*
+*Figure 13. Proposed future-work roadmap [Recommendation].*
 
-| Milestone | Deliverable | Depends on | Risk | Measurable acceptance criterion |
-|---|---|---|---|---|
-| M1 Integrity merged (early Dec) | `fix/evaluation-integrity` merged after team review | Team review | Teammates' local data needs reseeding | CI-equivalent: all tests, ruff, mypy, frontend build pass on `main` |
-| M2 Human labels (end Dec) | 360 labelled answers, guideline | M1 | Annotator time | Inter-annotator κ ≥ 0.6 on a double-labelled 20% sample |
-| M3 EXP-002 judge validity (mid Jan) | Judge/SQuAD/EM accuracy vs humans; rubric v2 | M2 | Judge prompt sensitivity | Report with CIs; rubric v2 handles abstentions (0 abstentions labelled `supported`) |
-| M4 Robustness (late Jan) | Perturbation generator + EXP-003 | Generator | Paraphrase quality | ≥ 3 perturbation types, ≥ 100 pairs, consistency rate with CI |
-| M5 Platform (mid Feb) | Real judges in API (opt-in), async runs, Precision@K | M1 | Scope creep | A 60-question real run started from the console without blocking |
-| M6 EXP-004 (mid Feb) | Model comparison with neutral judge, n ≥ 200 | M3, M5 | Compute time | Pre-registered contrasts; power statement |
-| M7 Report + demo (Apr) | Final report, defence | All | Over-claiming | Every claim cites a run, test or reference |
+| Milestone | Deliverable | Depends on | Measurable acceptance criterion |
+|---|---|---|---|
+| F1 Human labels | 238 labelled answers; double-labelled overlap set | Annotator time | Inter-annotator κ ≥ 0.6 on the overlap set |
+| F2 Judge validity | Accuracy of judge v1, v2, SQuAD EM and EM against humans, with intervals | F1 | Report with Wilson CIs; decision on the default rubric |
+| F3 Rubric v3 | Faithfulness rubric that treats noun-phrase answers as claims | EXP-003 | Re-run EXP-003 unchanged; false `no_claim` < 1% of answers |
+| F4 EXP-004 | Model comparison with a judge from another model family, n ≥ 200 | F2, F3 | Pre-registered contrasts and a power statement |
+| F5 Platform | SQLite repository, persistent job queue, OpenAPI-generated frontend types | — | All tests pass; a server restart keeps queued jobs |
 
 ## 15. Final Technical Understanding
 
-**What the platform currently does [Verified].**
+**What the platform does [Verified].**
 
-- Defines versioned experiments.
-- Executes them against mock, RAG and real local or OpenAI-compatible models.
-- Evaluates each answer with independent evaluators: exact match, SQuAD EM/F1, LLM correctness and faithfulness judges, and Hit/Recall/MRR for retrieval.
+- Defines versioned experiments and records the code and library environment of every run.
+- Executes them against mock, RAG and real local or OpenAI-compatible models, from the console or the API, as background jobs with progress.
+- Evaluates each answer with independent evaluators: exact match, SQuAD EM/F1, LLM correctness and faithfulness judges (rubric v1 or v2), and Hit/Recall/Precision@K and MRR for retrieval.
 - Keeps all evidence and provenance, and refuses to record mismatched configurations.
 - Diagnoses failures with ordered evidence rules.
-- Measures evaluator agreement (κ) and compares runs with compatibility checks.
-- Presents all of this in a console that labels simulated data.
+- Measures evaluator agreement (κ), repeat consistency and robustness to controlled perturbations, and compares runs with compatibility checks.
+- Presents all of this in a console that labels simulated data, started with one command (`python run.py`).
 
-**What it does not yet do.**
+**What it does not do.**
 
-- Validate any evaluator against human judgement.
-- Offer real judges or asynchronous runs from the console.
-- Generate perturbations.
-- Compute Precision@K, graded context relevance, or claim-level faithfulness.
-- Record environment provenance for API-initiated runs.
+- Validate any evaluator against human judgement: the tooling exists, the labels were not collected.
+- Compute graded context relevance or claim-level faithfulness.
+- Persist jobs across server restarts or support multiple users.
+
+**What the three experiments established [actual].**
+
+1. Retrieval is the largest effect: 8 → 35 of 60 correct (EXP-001). A 4B vs 1B model difference was not significant at n = 60.
+2. The choice of evaluator changes the answer to "how accurate?" by as much as the choice of model. Exact match, SQuAD EM and the judge disagree, with κ 0.44–0.50 (EXP-001).
+3. Verdicts are stable to passage order and an off-topic passage, but change for about one question in five when the question is reworded. The answer-format instruction dominates lexical metrics (EXP-002).
+4. The judge is deterministic on identical inputs. Rubric v2 fixes abstentions but is more lenient, and whether it is more accurate needs human labels (EXP-003).
 
 **Strongest possible research contribution [Recommendation].** A controlled, human-validated study of how evaluator choice and evaluator validity change RAG reliability conclusions and failure attributions, using the platform's evidence-preserving records. It is not a claim of a new framework.
 
@@ -1009,27 +1062,11 @@ gantt
 
 1. Execution success vs evaluation verdicts, and the case aggregation policy (§6.4).
 2. Retrieval metrics and why relevance labelling decides them (§2.3, Figure 9).
-3. LLM-as-a-judge and its biases; why κ and human validation matter (§2.6).
+3. LLM-as-a-judge and its biases; why κ, judge-noise checks and human validation matter (§2.6, §6.6).
 4. Paired experimental design: one variable, the same questions, McNemar test, intervals and power (§8).
 5. Configuration fingerprints vs execution determinism (§9).
 
-**Five most important experiments.**
-
-1. Judge validity vs humans (EXP-002).
-2. Faithfulness rubric v2, re-judging stored outputs.
-3. Retrieval depth with adequate power.
-4. Robustness to paraphrase, context order and distractors.
-5. Model comparison with a neutral judge.
-
-**Most critical remaining engineering problems.**
-
-- Real judges behind the external-inference opt-in in the API.
-- Asynchronous execution.
-- Environment provenance on API runs.
-- Generated API/frontend types, so fields cannot be silently dropped.
-- A primary-evaluator policy.
-
-**Prioritised next step [Recommendation].** Start human annotation of the EXP-001 answers this week (`per_case.csv`, columns `human_correct` and `human_notes`). It is cheap, needs no new code, and every later conclusion depends on it.
+**Prioritised next step [Recommendation].** Collect human correctness labels: the 238-row sheet in `research/annotation/exp001/`, starting with the 28 verdicts that changed in EXP-003. It needs no new code, and every later conclusion depends on it.
 
 ---
 
