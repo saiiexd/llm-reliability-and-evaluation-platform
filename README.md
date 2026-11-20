@@ -22,74 +22,142 @@ Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation
 | [`research/project_definition.md`](research/project_definition.md), [`research/notes/`](research/notes/) | Project definition and design notes per component |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |
 
-## Status (verified 2026-11-19)
+## Status (verified 2026-11-20)
 
-- Backend: 473 tests passed, 3 skipped (opt-in integration tests); ruff and mypy clean.
-- Frontend: 52 tests passed; ESLint clean; production build succeeds.
-- Real local models (Ollama) verified end to end; EXP-001 ran 540 real generations.
+- Backend: 571 tests passed, 7 skipped (opt-in integration tests); ruff and mypy clean.
+- Frontend: 66 tests passed; ESLint clean; production build succeeds.
+- `python run.py` verified on Linux (CachyOS) from a fresh clone, with uv and with the pip
+  fallback: setup, demo data, both servers, busy-port detection, and clean shutdown (Ctrl+C and
+  SIGTERM). Real Ollama runs through the API: closed book, and top-3 retrieval with both LLM judges
+  (rubric v2). **Not tested on Windows or macOS.**
+- Real local models (Ollama) verified end to end; EXP-001 ran 540 real generations. EXP-001 and
+  EXP-002 are complete; EXP-003 is in progress.
 - The demo experiments that ship with the repository use a mock model, fake embeddings and a
   canned judge. They exercise the platform and are marked **Simulated** in the console; do not
   read their numbers as model behaviour.
 
 ## Quick start
 
-Prerequisites: Python 3.13, Node.js 20+ (verified on 26). Optional: [Ollama](https://ollama.com)
-for real local models.
+Prerequisites: Python 3.13+ (3.14 works) and Node.js 20+ with npm.
+Recommended: [uv](https://docs.astral.sh/uv/) for a faster install.
+Optional: [Ollama](https://ollama.com) for real local models.
 
 ```bash
-# Backend
-python -m venv .venv && . .venv/bin/activate     # or: uv venv
-pip install -e ".[dev]"                           # or: uv pip install -e ".[dev]"
-pytest                                            # 473 passed, 3 skipped
-ruff check src tests scripts && mypy
-
-# Demo data (simulated) for the console
-python scripts/seed_live_experiments.py
-
-# Frontend
-cd frontend && npm ci && npm test && npm run build && cd ..
-
-# Run both servers (backend :8000, console :5173)
+git clone https://github.com/saiiexd/llm-reliability-and-evaluation-platform.git
+cd llm-reliability-and-evaluation-platform
 python run.py
 ```
 
-- Console: http://localhost:5173 · API docs: http://127.0.0.1:8000/api/v1/docs
-- Run separately: `python -m uvicorn llm_reliability.api.app:app --port 8000` and
-  `cd frontend && npm run dev`.
+Open **http://localhost:5173**. Press **Ctrl+C** to stop everything.
+
+`python run.py` sets up whatever is missing, then starts the backend and the console. The first
+run takes one to two minutes; later runs start in seconds.
+
+| Step | When it runs |
+|---|---|
+| Create `.venv` (uv if installed, otherwise `python -m venv`) | `.venv` does not exist |
+| Install the backend: `-e ".[dev]"` | the package is not importable from `.venv` |
+| Install the console: `npm ci` in `frontend/` | `frontend/node_modules` is missing |
+| Seed the simulated demo experiments | the store has no demo runs. Existing runs are never changed |
+| Point the backend at Ollama (`http://localhost:11434/v1`) | Ollama is running and no model server is configured |
+| Start the API on :8000 and the console on :5173, wait until the API is healthy | always (skipped with `--setup`) |
+
+| Command | What it does |
+|---|---|
+| `python run.py` | Set up if needed, then start both servers |
+| `python run.py --setup` | Set up only; start nothing |
+
+- When it is ready it prints the console URL, the API docs URL
+  (http://127.0.0.1:8000/api/v1/docs) and whether real models are available.
+- Ports 8000 and 5173 must be free. The console port is fixed because the API only accepts
+  requests from it (CORS); if a port is busy, the command stops and says which one.
+- After changing `pyproject.toml` or `frontend/package-lock.json`, reinstall by hand:
+  `uv pip install -e ".[dev]"` or `cd frontend && npm ci`.
+- Settings come from environment variables or `.env` (prefix `LLM_RELIABILITY_`). For example,
+  `LLM_RELIABILITY_PERSISTENCE_DIR` moves the experiment store, and
+  `LLM_RELIABILITY_OPENAI_BASE_URL` uses a model server other than Ollama.
+
+### Development commands
+
+```bash
+.venv/bin/pytest                                      # 571 passed, 7 skipped
+.venv/bin/ruff check src tests scripts run.py && .venv/bin/mypy
+cd frontend && npm test && npm run lint && npm run build
+```
+
+- Run the servers separately: `.venv/bin/python -m uvicorn llm_reliability.api.app:app --port 8000`
+  and `cd frontend && npm run dev`.
 - Tests never touch `./experiments`; each API test uses a temporary store.
 
-## Running real models (local, no API key)
+## Using the application
+
+### The screens
+
+The menu at the top has four screens. The switch at the top right chooses where data comes from:
+**Live API** (the backend) or **Demo data** (sample data bundled with the console, with a notice
+on every page). If the backend is down in Live mode, the console says so; it never switches to
+demo data on its own.
+
+| Screen | What it answers |
+|---|---|
+| **Overview** | How are things going? Overall pass rate, the latest run, recent runs |
+| **Experiments** | What was tested, and with what setup? Create experiments and run them |
+| **Results** | How did one run go? Each question with its expected and actual answer, every check's verdict and reasoning, the diagnosis, and the retrieved passages |
+| **Analysis** | Questions across runs, one per tab: **Compare runs**, **Why answers fail**, **Retrieval**, **Consistency**, **Speed & cost** |
+
+### Tour 1: the demo data (2 minutes, no model needed)
+
+1. Open **Overview** and click the latest run.
+2. In **Results**, read the summary sentence, then filter the questions by verdict. Click a
+   question to see what each check said and why the diagnosis blamed retrieval or generation.
+3. Open **Analysis → Why answers fail** to see every failure ranked by cause, and
+   **Analysis → Compare runs** to compare the top-1 and top-2 retrieval demos.
+
+These runs are labelled **Simulated**: they show how the platform works, not how a model behaves.
+
+### Tour 2: a real local model
+
+1. Pull the models once: `ollama pull qwen3:4b-instruct && ollama pull nomic-embed-text`. Then
+   start `python run.py`. The ready banner should say `Real models: Ollama found`.
+2. **Experiments → New experiment.**
+   - **Name** and **ID (used in the URL)**.
+   - **Questions:** *SQuAD v1.1 subset · 60 questions*. Set **Use the first N questions** to 5
+     for a first try.
+   - **Retrieval:** *None (closed book)*, or *Top K* passages retrieved from the SQuAD paragraphs.
+   - **Model:** set **Served model name** to `qwen3:4b-instruct`.
+   - **Checks:** for example *SQuAD match* and *Correctness (LLM judge)*. LLM judges need a
+     **Judge model** (for example `qwen3:4b-instruct`) and a **Judge rubric** (v1 or v2).
+   - **Save experiment.**
+3. Open the experiment. Under **Run it**, choose **One model**, pick
+   *Local / OpenAI-compatible model, no retrieval* (closed book) or
+   *Local / OpenAI-compatible model + SQuAD passage retrieval* (top K), tick
+   **This sends requests to a model server**, and press **Run**. Progress is shown while it runs.
+   The box mentions `LLM_RELIABILITY_OPENAI_BASE_URL`; `run.py` has already set it for Ollama.
+4. Open the new run in **Results**. It is not labelled Simulated, and its reproducibility record
+   shows the git commit and library versions it ran with.
+5. To test stability, choose **Compare models / repeat** and set **Repeat each model** to 2 or
+   more; then read **Analysis → Consistency**. To compare setups, use **Analysis → Compare runs**.
+   The console warns when two runs are not comparable (different questions, checks or settings).
+
+The same flow is available over the API: `POST /experiments` with `dataset_preset`,
+`retrieval_top_k`, `judge_model_id` and `judge_rubric_version`, then `POST /experiments/{id}/jobs`
+and poll `GET /jobs/{job_id}`. The API docs at `/api/v1/docs` let you try each call.
+
+## Research studies (scripts)
+
+The pre-registered studies are scripts, not console actions:
 
 ```bash
 ollama pull qwen3:4b-instruct && ollama pull gemma3:1b && ollama pull nomic-embed-text
-python scripts/run_reliability_study.py        # EXP-001 (~25 min on an RTX 3050 6 GB)
-python scripts/analyze_reliability_study.py    # results.json, results_tables.md, per_case.csv
+.venv/bin/python scripts/run_reliability_study.py        # EXP-001 (~25 min on an RTX 3050 6 GB)
+.venv/bin/python scripts/analyze_reliability_study.py    # results.json, results_tables.md, per_case.csv
 ```
 
 To see the archived EXP-001 runs without re-running:
 `tar xzf research/experiments/EXP-001_local_rag_reliability/runs.tar.gz -C experiments`.
 
-### Real models from the console
-
-1. Start the backend with the server URL set:
-   `LLM_RELIABILITY_OPENAI_BASE_URL=http://localhost:11434/v1 python run.py`.
-2. **Experiments → New experiment.** Choose:
-   - **SQuAD v1.1 subset**, with the first N questions, and closed book or top-K retrieval;
-   - **Local or self-hosted model**, with its served name (e.g. `qwen3:4b-instruct`);
-   - the checks. Give a judge model name to make the LLM judges real, and pick rubric v1 or v2.
-3. **Run.** The matching adapter is pre-selected:
-   - `openai-custom` for closed book;
-   - `openai-custom-rag` for real retrieval over the SQuAD passages with `nomic-embed-text`.
-
-   Tick the opt-in: every part that calls a model server is listed, including judges, and without
-   the opt-in the server returns 400. The run executes in the background and shows its progress.
-4. The run is **not** labelled Simulated. Its reproducibility record shows the git commit and
-   library versions.
-
 Hosted OpenAI adapters need `OPENAI_API_KEY` in the server environment (not tested: no key was
-used). The same flow is available over the API: `POST /experiments` with `dataset_preset`,
-`retrieval_top_k`, `judge_model_id` and `judge_rubric_version`, then `POST /experiments/{id}/jobs`
-and poll `GET /jobs/{job_id}`.
+used).
 
 Optional real BERTScore and SentenceTransformer embeddings, CPU only:
 

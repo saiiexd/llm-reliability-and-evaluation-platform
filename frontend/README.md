@@ -54,10 +54,12 @@ Metrics: *hit@k* = was the right passage in the top k results (0 or 1, averaged)
 From the repo root:
 
 ```fish
-.venv/bin/python run.py          # starts backend :8000 and frontend :5173
+python run.py          # sets up anything missing, then starts backend :8000 and console :5173
 ```
 
-Open http://localhost:5173. Frontend only: `cd frontend; npm run dev`.
+Open http://localhost:5173. What the command does, and a guide to using the console, are in the
+[root README](../README.md#quick-start). Frontend only: `cd frontend; npm run dev` (needs the
+backend for Live mode).
 
 Tests (any Node version; `src/test-setup.ts` handles Node 25+'s built-in `localStorage`):
 
