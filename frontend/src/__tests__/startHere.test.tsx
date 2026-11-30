@@ -8,6 +8,7 @@ import { ConnectionProvider } from "../context/ConnectionContext";
 import { listAllRuns } from "../data/dataAccess";
 import { testCaseVerdict, verdictCounts } from "../lib/derived";
 import {
+  compareGroups,
   defaultRunId,
   friendlyModel,
   friendlyRunName,
@@ -55,6 +56,12 @@ describe("plain-language helpers", () => {
       ),
     ).toBe("Qwen3 4B, looks up 3 pages first, questions reworded");
     expect(
+      friendlyRunName(
+        { ...real, adapter_id: "ollama-rag-k3-distractor" },
+        { name: "EXP-002 · qwen3:4b-instruct · top-3 · least-similar passage added first" },
+      ),
+    ).toBe("Qwen3 4B, looks up 3 pages first, an unrelated page added first");
+    expect(
       friendlyRunName({ ...real, adapter_id: "replay" }, { name: "EXP-003 · re-judge exp001-qwen-closed · rubric v2" }),
     ).toBe("Qwen3 4B, same answers, marked again, originally from memory, checker rules v2");
   });
@@ -80,10 +87,29 @@ describe("plain-language helpers", () => {
   });
 
   it("explains outcomes from the backend category, never inventing one", () => {
-    expect(simpleReason("retrieval_failure", "failed")).toMatch(/wrong pages/);
+    expect(simpleReason("retrieval_failure", "failed")).toMatch(/did not find the page/);
     expect(simpleReason("generation_failure", "failed")).toMatch(/right page/);
     expect(simpleReason(null, "disputed")).toMatch(/Some checkers said right/);
     expect(simpleReason("correct", "error")).toMatch(/crashed/);
+  });
+
+  it("never pairs a reason with a label it contradicts", () => {
+    // Backend says "correct" but a check failed: do not say "this answer is right".
+    expect(simpleReason("correct", "failed")).not.toMatch(/right\./);
+    expect(simpleReason("correct", "failed")).toBe("A checker said the answer is wrong.");
+    // A passed answer always gets the "right" sentence, whatever the category.
+    expect(simpleReason("evaluator_disagreement", "passed")).toMatch(/this answer is right/);
+  });
+
+  it("orders run groups by experiment, not alphabetically", () => {
+    const groups = ["Practice runs (pretend AI)", "Marked again (EXP-003)", "Other runs", "Tricky changes (EXP-002)", "Main test (EXP-001)"];
+    expect([...groups].sort(compareGroups)).toEqual([
+      "Main test (EXP-001)",
+      "Tricky changes (EXP-002)",
+      "Marked again (EXP-003)",
+      "Practice runs (pretend AI)",
+      "Other runs",
+    ]);
   });
 });
 

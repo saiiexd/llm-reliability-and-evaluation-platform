@@ -15,7 +15,7 @@ export function NotFoundPage() {
           to="/"
           className="inline-block border border-line bg-paper px-4 py-2 font-mono text-xs uppercase tracking-wide hover:bg-paper-dim"
         >
-          &larr; Return to Console Overview
+          &larr; Return to Start here
         </Link>
       </div>
     </div>

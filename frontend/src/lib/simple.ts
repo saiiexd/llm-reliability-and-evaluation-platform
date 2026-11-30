@@ -23,7 +23,7 @@ export const SIMPLE_VERDICT_ORDER: Verdict[] = ["passed", "disputed", "failed", 
 
 const REASON: Record<FailureCategory, string> = {
   correct: "All the checkers agreed: this answer is right.",
-  retrieval_failure: "It looked at the wrong pages, so it never saw the answer.",
+  retrieval_failure: "It did not find the page the question came from, and its answer was wrong.",
   generation_failure: "It found the right page, but still wrote the wrong answer.",
   evaluator_disagreement:
     "The checkers did not agree. One said right, another said wrong. Usually the answer is right but uses different words.",
@@ -34,10 +34,16 @@ const REASON: Record<FailureCategory, string> = {
   undetermined: "We could not tell why.",
 };
 
-/** One sentence saying why a question ended the way it did. */
+/**
+ * One sentence saying why a question ended the way it did. The verdict label
+ * is shown next to it, so the sentence must never contradict the label:
+ * "correct" is used only for passed answers, and anything else falls back to
+ * the verdict's own help text.
+ */
 export function simpleReason(category: FailureCategory | null | undefined, verdict: Verdict): string {
   if (verdict === "error") return SIMPLE_VERDICT.error.help;
-  if (category && REASON[category]) return REASON[category];
+  if (verdict === "passed") return REASON.correct;
+  if (category && category !== "correct" && REASON[category]) return REASON[category];
   return SIMPLE_VERDICT[verdict].help;
 }
 
@@ -88,6 +94,13 @@ export function friendlyModel(modelId: string | null | undefined): string | null
   return size ? `${name} ${size[1]}B` : name;
 }
 
+/** Everyday wording for the EXP-002 changes; other names are shown as they are. */
+const PLAIN_TWIST: Record<string, string> = {
+  "least-similar passage added first": "an unrelated page added first",
+  "free-form answer template": "asked for full-sentence answers",
+  "passages in reversed order": "pages in reversed order",
+};
+
 const SKIP_SEGMENT = /^(EXP-\d+|T=0(\.0)?|top-\d+( retrieval)?|closed book|.*:.*)$/i;
 
 /**
@@ -110,7 +123,7 @@ function twist(experimentName: string): string {
     } else if (/^baseline/i.test(p)) {
       extra.push("no change");
     } else if (!SKIP_SEGMENT.test(p) && !/retrieval$/.test(p)) {
-      extra.push(p);
+      extra.push(PLAIN_TWIST[p] ?? p);
     }
   }
   return extra.join(", ");
@@ -121,6 +134,7 @@ export function runGroup(run: RunLike, experimentName: string | undefined): stri
   if (lookupMode(run).kind === "practice") return "Practice runs (pretend AI)";
   const exp = experimentName?.match(/^EXP-\d+/)?.[0];
   switch (exp) {
+    // Keep these names in GROUP_ORDER below.
     case "EXP-001":
       return "Main test (EXP-001)";
     case "EXP-002":
@@ -130,6 +144,21 @@ export function runGroup(run: RunLike, experimentName: string | undefined): stri
     default:
       return exp ?? "Other runs";
   }
+}
+
+/** Display order of the run groups; unknown groups go last, alphabetically. */
+const GROUP_ORDER = [
+  "Main test (EXP-001)",
+  "Tricky changes (EXP-002)",
+  "Marked again (EXP-003)",
+  "Practice runs (pretend AI)",
+];
+
+export function compareGroups(a: string, b: string): number {
+  const ia = GROUP_ORDER.indexOf(a);
+  const ib = GROUP_ORDER.indexOf(b);
+  if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  return a.localeCompare(b);
 }
 
 /** A short everyday name for a run, e.g. "Qwen3 4B, looks up 3 pages first". */

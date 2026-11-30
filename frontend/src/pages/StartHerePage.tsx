@@ -17,6 +17,7 @@ import { testCaseVerdict, verdictCounts, type Verdict } from "../lib/derived";
 import {
   SIMPLE_VERDICT,
   SIMPLE_VERDICT_ORDER,
+  compareGroups,
   defaultRunId,
   friendlyRunName,
   runGroup,
@@ -253,7 +254,7 @@ function RunPicker({
       const group = runGroup(r, exp?.name);
       byGroup.set(group, [...(byGroup.get(group) ?? []), { id: r.run_id, label }]);
     }
-    return [...byGroup.entries()].sort(([a], [b]) => a.localeCompare(b));
+    return [...byGroup.entries()].sort(([a], [b]) => compareGroups(a, b));
   }, [runs, experiments]);
 
   return (
