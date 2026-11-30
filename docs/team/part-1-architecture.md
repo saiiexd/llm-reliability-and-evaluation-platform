@@ -55,7 +55,7 @@ console (port 5173).
 
 - 9 backend folders: datasets, providers, rag, evaluation, diagnostics, experiments, analytics,
   reliability, api.
-- 571 backend tests pass (7 opt-in integration tests skipped); ruff and mypy clean.
+- 576 backend tests pass (7 opt-in integration tests skipped); ruff and mypy clean.
 - 22 experiments and 27 runs in the store.
 
 ## Questions you may get

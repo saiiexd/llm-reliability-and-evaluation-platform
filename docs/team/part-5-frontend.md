@@ -15,7 +15,7 @@ verdict, in plain words.
 ## Tools
 
 React 19 (builds the page), TypeScript (catches mistakes before the page runs), Vite (fast
-development server), Tailwind CSS (styling), Recharts (charts), Vitest (80 tests). The console
+development server), Tailwind CSS (styling), Recharts (charts), Vitest (83 tests). The console
 talks to the backend API at port 8000.
 
 ## The screens
@@ -59,7 +59,7 @@ If the backend is not running, switch to **Demo data** and say clearly that it i
 ## Numbers to remember
 
 - 5 menu items (Start here + 4 researcher screens), 5 Analysis tabs, 5 answer labels.
-- 80 frontend tests; ESLint clean; production build works.
+- 83 frontend tests; ESLint clean; production build works.
 - Top-3 Qwen run: 18 right, 21 checkers disagree, 21 wrong.
 
 ## Questions you may get
@@ -73,7 +73,7 @@ If the backend is not running, switch to **Demo data** and say clearly that it i
    of our main findings.
 4. **Why React and TypeScript?** React makes interactive pages from small components; TypeScript
    catches type mistakes before the page runs.
-5. **How do you know the website is correct?** 80 automated tests, including tests that the
+5. **How do you know the website is correct?** 83 automated tests, including tests that the
    Start here page uses exactly the same verdicts as the Results page.
 6. **What does "Simulated" mean?** The run used a pretend model and fake search, only to test the
    platform. Its numbers are not real model results.
