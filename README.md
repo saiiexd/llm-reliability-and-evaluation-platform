@@ -157,8 +157,8 @@ and poll `GET /jobs/{job_id}`. The API docs at `/api/v1/docs` let you try each c
 
 ## Status (verified 2026-11-30)
 
-- Backend: 571 tests pass (7 opt-in integration tests skipped); ruff and mypy clean.
-- Frontend: 78 tests pass; ESLint clean; production build succeeds.
+- Backend: 576 tests pass (7 opt-in integration tests skipped); ruff and mypy clean.
+- Frontend: 83 tests pass; ESLint clean; production build succeeds.
 - `python run.py` starts both servers; real Ollama runs verified end to end.
 
 ## Built with

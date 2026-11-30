@@ -52,7 +52,7 @@ proven. The AI judge has not yet been compared with human grading; the 238-answe
 sheet is ready, and that is the next step.
 
 **Tools.** Python 3.13, FastAPI, Pydantic, Ollama, Qwen 3 4B, Gemma 3 1B, nomic-embed-text,
-React + TypeScript, Vite, Tailwind, Recharts. 649 automated tests (571 backend, 78 frontend).
+React + TypeScript, Vite, Tailwind, Recharts. 659 automated tests (576 backend, 83 frontend).
 Runs on a laptop with an RTX 3050 (6 GB), no paid API.
 
 ## How to prepare (3 days)

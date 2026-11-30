@@ -13,6 +13,7 @@ import { FixtureNotice } from "../components/FixtureNotice";
 import { ReplayNotice } from "../components/ReplayNotice";
 import { SimulatedNotice } from "../components/SimulatedNotice";
 import { useDiagnostics, useExperiments, useRun, useRuns } from "../data/useData";
+import { isAbstention } from "../lib/abstention";
 import { testCaseVerdict, verdictCounts, type Verdict } from "../lib/derived";
 import {
   SIMPLE_VERDICT,
@@ -302,6 +303,9 @@ function RunQuiz({ runId, experiment }: { runId: string; experiment?: Experiment
   const verdict = verdicts[current];
   const diag = tc ? diagState.data?.[tc.test_case_id] : undefined;
   const answer = tc?.model_response?.output_text ?? tc?.output_text ?? null;
+  const abstentions = results.filter((r) =>
+    isAbstention(r.model_response?.output_text ?? r.output_text),
+  ).length;
 
   return (
     <DataStateView loading={runState.loading} error={runState.error} onRetry={runState.refetch}>
@@ -319,6 +323,12 @@ function RunQuiz({ runId, experiment }: { runId: string; experiment?: Experiment
               {counts.total}
             </p>
             <p className="mt-1 text-lg">answers were marked right by every checker.</p>
+            {abstentions > 0 && (
+              <p className="mt-2 text-ink-soft">
+                {abstentions === 1 ? "Once" : `${abstentions} times`}, the AI said “I don’t know”
+                instead of guessing.
+              </p>
+            )}
 
             <ul className="mt-5 flex flex-wrap gap-2" aria-label="Show only">
               <li>
@@ -380,6 +390,11 @@ function RunQuiz({ runId, experiment }: { runId: string; experiment?: Experiment
                 <div className="rounded-lg bg-paper-raised p-4">
                   <p className="text-sm text-ink-soft">The AI said</p>
                   <p className="mt-1 text-lg">{answer ?? "(no answer)"}</p>
+                  {isAbstention(answer) && (
+                    <p className="mt-2 text-sm text-ink-soft">
+                      The AI said it does not know, instead of guessing.
+                    </p>
+                  )}
                 </div>
                 <div className="rounded-lg bg-paper-raised p-4">
                   <p className="text-sm text-ink-soft">The right answer</p>
