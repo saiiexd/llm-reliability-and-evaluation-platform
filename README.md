@@ -1,51 +1,63 @@
 # LLM Reliability & Evaluation Platform
 
-A research platform for measuring **how and why LLM and RAG applications fail**. It runs a
-versioned set of questions through a model or RAG pipeline, scores every answer with several
-independent evaluators, keeps all the evidence (prompt, retrieved passages, output, each
-evaluator's verdict and reasoning, configuration, provenance), attributes failures to a pipeline
-stage, and compares runs only when the comparison is valid.
+**A test lab that checks whether an AI's answers can be trusted, and when an answer is wrong,
+finds out why.**
 
-It is not a chatbot. The pipeline it studies is:
+It asks an AI model questions whose answers we already know, grades every answer with several
+independent checkers, keeps all the evidence, and names the step that failed.
+
+## The idea in one story
+
+Think of an open-book exam. The student (the **AI model**) gets a question, looks up pages in a
+book (**retrieval**), then writes an answer (**generation**). A good teacher does not just mark
+it wrong. They ask:
+
+- Did the student open the **wrong page**? (a search problem)
+- Did the student read the **right page** and still write a bad answer? (a writing problem)
+- Is my **own marking** fair? (a grading problem)
+
+This project is that teacher, built as software, for AI systems that answer questions from
+documents (called **RAG**, Retrieval Augmented Generation).
+
+## How it works
 
 ```
-Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation -> Diagnosis
+Question -> Retrieve -> Generate -> Evaluate -> Diagnose
 ```
 
-## Documentation
-
-| Document | What it is |
+| Step | What happens |
 |---|---|
-| [`docs/PROJECT_TECHNICAL_UNDERSTANDING.md`](docs/PROJECT_TECHNICAL_UNDERSTANDING.md) ([PDF](docs/PROJECT_TECHNICAL_UNDERSTANDING.pdf)) | Full technical report: research foundations, architecture and lifecycle diagrams, metric definitions, failure taxonomy, experimental design, data model, implementation audit, related work, risks, roadmap |
-| [`research/experiments/EXP-001_local_rag_reliability/`](research/experiments/EXP-001_local_rag_reliability/) | Model and retrieval reliability (RQ1, RQ2, RQ4, RQ7): definition (written before running), results, failure analysis, per-case data, archived runs |
-| [`research/experiments/EXP-002_robustness/`](research/experiments/EXP-002_robustness/) | Robustness to controlled perturbations (RQ5): reworded questions, passage order, off-topic passage, answer template |
-| [`research/experiments/EXP-003_judge_rubric_v2/`](research/experiments/EXP-003_judge_rubric_v2/) | Evaluator reliability (RQ3): judge noise on identical answers and the effect of judge rubric v2 |
-| [`research/annotation/`](research/annotation/) | Human-annotation kit (guideline, 238-row sheet, agreement tooling). No labels collected yet |
-| [`docs/submission/`](docs/submission/) | University submission: presentation, one-page summary, project guide (simple explanation for the team), meeting script, figures and console screenshots. The PDFs are rendered from the HTML in `pdf-source/` with a Chromium browser (`--headless --print-to-pdf`) |
-| [`frontend/README.md`](frontend/README.md) | Console concepts, 5-minute tour, frontend code structure |
-| [`research/project_definition.md`](research/project_definition.md), [`research/notes/`](research/notes/) | Project definition and design notes per component |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |
+| 1. Questions | 60 questions from SQuAD v1.1 (Stanford questions about Wikipedia paragraphs, with known answers) |
+| 2. Retrieve | Search 378 text chunks with embeddings (`nomic-embed-text`) and take the top 1 or top 3 |
+| 3. Generate | A local AI model (Qwen 3 4B or Gemma 3 1B, run with Ollama) writes the answer from those passages |
+| 4. Evaluate | Several checkers grade it: exact match, SQuAD match, an AI judge for correctness, an AI judge for faithfulness |
+| 5. Diagnose | Rules name the failing step: retrieval failure, generation failure, checkers disagree, and others |
 
-## Status (verified 2026-11-30)
+Everything is saved: prompt, passages, answer, every checker's verdict and reason, settings,
+time and tokens. Any result can be inspected and the run repeated.
 
-- Backend: 571 tests passed, 7 skipped (opt-in integration tests); ruff and mypy clean.
-- Frontend: 78 tests passed; ESLint clean; production build succeeds.
-- `python run.py` re-run on 2026-11-30: both servers start, API healthy, Ollama detected.
-- `python run.py` verified on Linux (CachyOS) from a fresh clone, with uv and with the pip
-  fallback: setup, demo data, both servers, busy-port detection, and clean shutdown (Ctrl+C and
-  SIGTERM). Real Ollama runs through the API: closed book, and top-3 retrieval with both LLM judges
-  (rubric v2). **Not tested on Windows or macOS.**
-- Real local models (Ollama) verified end to end; EXP-001 ran 540 real generations. EXP-001,
-  EXP-002 and EXP-003 are complete. Human labels are not collected yet (see `research/annotation/`).
-- The demo experiments that ship with the repository use a mock model, fake embeddings and a
-  canned judge. They exercise the platform and are marked **Simulated** in the console; do not
-  read their numbers as model behaviour.
+## What we found
 
-## Quick start
+Three experiments on real local models, more than 540 real AI answers. Each experiment's plan
+was committed to Git before it ran.
 
-Prerequisites: Python 3.13+ (3.14 works) and Node.js 20+ with npm.
-Recommended: [uv](https://docs.astral.sh/uv/) for a faster install.
-Optional: [Ollama](https://ollama.com) for real local models.
+| Experiment | Question | Main result |
+|---|---|---|
+| [EXP-001](research/experiments/EXP-001_local_rag_reliability/) | How reliable are the model and the search? | Looking things up raised correct answers from **13% to 58%** (Qwen 4B, AI judge). The search found the right chunk in its top 3 for **87%** of questions |
+| [EXP-002](research/experiments/EXP-002_robustness/) | Does it break under small changes? | Rewording a question changed **19%** of results; reordering passages only **5%** (noise level 1.7%) |
+| [EXP-003](research/experiments/EXP-003_judge_rubric_v2/) | Can we trust the AI judge? | The judge was consistent (0 changes on a re-grade). Rubric v2 fixed "I don't know" being marked "supported", but did not improve agreement with SQuAD scoring |
+
+**Main lesson:** the same answers scored **30%** (exact match), **43%** (SQuAD match) or **58%**
+(AI judge). How you grade decides the number, so the grader must be checked too.
+
+**Limits:** only 60 questions, so small differences cannot be proven. The AI judge has not yet
+been compared with human grading; the 238-answer labelling kit in
+[`research/annotation/`](research/annotation/) is ready, and that is the next step.
+
+## Run it
+
+You need Python 3.13+ and Node.js 20+. Optional: [Ollama](https://ollama.com) for real models
+(`ollama pull qwen3:4b-instruct && ollama pull nomic-embed-text`).
 
 ```bash
 git clone https://github.com/saiiexd/llm-reliability-and-evaluation-platform.git
@@ -53,10 +65,11 @@ cd llm-reliability-and-evaluation-platform
 python run.py
 ```
 
-Open **http://localhost:5173**. Press **Ctrl+C** to stop everything.
+Open **http://localhost:5173**. Press **Ctrl+C** to stop. The first run sets everything up in one
+to two minutes; later runs start in seconds. Ports 8000 (API) and 5173 (console) must be free.
 
-`python run.py` sets up whatever is missing, then starts the backend and the console. The first
-run takes one to two minutes; later runs start in seconds.
+<details>
+<summary>What <code>python run.py</code> does</summary>
 
 | Step | When it runs |
 |---|---|
@@ -82,46 +95,37 @@ run takes one to two minutes; later runs start in seconds.
   `LLM_RELIABILITY_PERSISTENCE_DIR` moves the experiment store, and
   `LLM_RELIABILITY_OPENAI_BASE_URL` uses a model server other than Ollama.
 
-### Development commands
+- `python run.py --setup` sets up only and starts nothing.
+- Settings come from environment variables or `.env` (prefix `LLM_RELIABILITY_`).
+- Tested on Linux (CachyOS). **Not tested on Windows or macOS.**
 
-```bash
-.venv/bin/pytest                                      # 571 passed, 7 skipped
-.venv/bin/ruff check src tests scripts run.py && .venv/bin/mypy
-cd frontend && npm test && npm run lint && npm run build
-```
+</details>
 
-- Run the servers separately: `.venv/bin/python -m uvicorn llm_reliability.api.app:app --port 8000`
-  and `cd frontend && npm run dev`.
-- Tests never touch `./experiments`; each API test uses a temporary store.
+## Use it
 
-## Using the application
+The **Start here** page opens first and explains a run in everyday words:
 
-### The screens
+1. Under **Look at a quiz**, a real run is already chosen. Use the dropdown to pick another
+   (for example "answers from memory" vs "looks up 3 pages first").
+2. The big number is how many answers every checker marked right. Each square is one question:
+   tick = right, cross = wrong, question mark = the checkers disagree.
+3. Click a square or **Next question** to see the question, what the AI said, the right answer,
+   and **Why?** in one sentence.
+4. **Open the researcher view** for everything else:
 
-The menu at the top starts with **Start here**, then four researcher screens. The switch at the top right chooses where data comes from:
-**Live API** (the backend) or **Demo data** (sample data bundled with the console, with a notice
-on every page). If the backend is down in Live mode, the console says so; it never switches to
-demo data on its own.
-
-| Screen | What it answers |
+| Screen | What it shows |
 |---|---|
-| **Start here** (home page) | The project in everyday words: pick a run, see how many answers were right, flip through the questions one at a time with a one-line reason for each |
-| **Overview** | How are things going? Overall pass rate, the latest run, recent runs |
-| **Experiments** | What was tested, and with what setup? Create experiments and run them |
-| **Results** | How did one run go? Each question with its expected and actual answer, every check's verdict and reasoning, the diagnosis, and the retrieved passages |
-| **Analysis** | Questions across runs, one per tab: **Compare runs**, **Why answers fail**, **Retrieval**, **Consistency**, **Speed & cost** |
+| **Overview** | Overall pass rate, the latest run, recent runs |
+| **Experiments** | Create an experiment (questions, search, model, checkers) and run it |
+| **Results** | One run in detail: each question, expected and actual answer, every checker's verdict and reason, the diagnosis, the passages |
+| **Analysis** | Tabs: **Compare runs**, **Why answers fail**, **Retrieval**, **Consistency**, **Speed & cost** |
 
-### Tour 1: the demo data (2 minutes, no model needed)
+The switch at the top right chooses **Live API** (real data) or **Demo data** (sample data with a
+warning on every page). Demo runs are marked **Simulated**: they test the platform, not a model.
 
-1. Open **Overview** and click the latest run.
-2. In **Results**, read the summary sentence, then filter the questions by verdict. Click a
-   question to see what each check said and why the diagnosis blamed retrieval or generation.
-3. Open **Analysis → Why answers fail** to see every failure ranked by cause, and
-   **Analysis → Compare runs** to compare the top-1 and top-2 retrieval demos.
+<details>
+<summary>Run a new experiment with a real model</summary>
 
-These runs are labelled **Simulated**: they show how the platform works, not how a model behaves.
-
-### Tour 2: a real local model
 
 1. Pull the models once: `ollama pull qwen3:4b-instruct && ollama pull nomic-embed-text`. Then
    start `python run.py`. The ready banner should say `Real models: Ollama found`.
@@ -149,6 +153,50 @@ The same flow is available over the API: `POST /experiments` with `dataset_prese
 `retrieval_top_k`, `judge_model_id` and `judge_rubric_version`, then `POST /experiments/{id}/jobs`
 and poll `GET /jobs/{job_id}`. The API docs at `/api/v1/docs` let you try each call.
 
+</details>
+
+## Status (verified 2026-11-30)
+
+- Backend: 571 tests pass (7 opt-in integration tests skipped); ruff and mypy clean.
+- Frontend: 78 tests pass; ESLint clean; production build succeeds.
+- `python run.py` starts both servers; real Ollama runs verified end to end.
+
+## Built with
+
+Python 3.13, FastAPI, Pydantic, Ollama (Qwen 3 4B, Gemma 3 1B, nomic-embed-text), the `openai`
+client library, React 19 + TypeScript, Vite, Tailwind CSS, Recharts, pytest, Vitest, ruff, mypy.
+Runs on a laptop GPU (RTX 3050, 6 GB) with no paid API.
+
+## Documentation
+
+| Read this | If you want |
+|---|---|
+| [`docs/team/`](docs/team/) | The project split into 6 parts, with a simple study guide per team member |
+| [`docs/submission/Project_Guide.pdf`](docs/submission/Project_Guide.pdf) | Everything explained in simple words (9 pages) |
+| [`docs/submission/Project_One_Page_Summary.pdf`](docs/submission/Project_One_Page_Summary.pdf) | The one-page summary |
+| [`docs/PROJECT_TECHNICAL_UNDERSTANDING.md`](docs/PROJECT_TECHNICAL_UNDERSTANDING.md) ([PDF](docs/PROJECT_TECHNICAL_UNDERSTANDING.pdf)) | The full technical report: architecture, metrics, failure taxonomy, experiments, risks, roadmap |
+| [`research/experiments/`](research/experiments/) | Each experiment's plan (written before running), results, per-question data and archived runs |
+| [`frontend/README.md`](frontend/README.md) | Console concepts and frontend code structure |
+| [`docs/submission/`](docs/submission/) | University submission: presentation, PDFs, figures and screenshots. The PDFs are rendered from the HTML in `pdf-source/` with a Chromium browser (`--headless --print-to-pdf`) |
+| [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | What each team member worked on, in their own words |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |
+
+---
+
+# Technical reference
+
+## Development commands
+
+```bash
+.venv/bin/pytest                                      # 571 passed, 7 skipped
+.venv/bin/ruff check src tests scripts run.py && .venv/bin/mypy
+cd frontend && npm test && npm run lint && npm run build
+```
+
+- Run the servers separately: `.venv/bin/python -m uvicorn llm_reliability.api.app:app --port 8000`
+  and `cd frontend && npm run dev`.
+- Tests never touch `./experiments`; each API test uses a temporary store.
+
 ## Research studies (scripts)
 
 The pre-registered studies are scripts, not console actions:
@@ -173,7 +221,7 @@ uv pip install -e ".[semantic,embeddings]"
 LLM_RELIABILITY_RUN_INTEGRATION_TESTS=1 pytest tests/evaluation/test_semantic_similarity_integration.py tests/rag/test_embeddings_integration.py
 ```
 
-## How it works (one paragraph)
+## Architecture in one paragraph
 
 An **experiment definition** pins a dataset version, model configuration and evaluator
 configurations under a SHA-256 fingerprint. **Executing** it through an allowlisted **adapter**
@@ -228,7 +276,7 @@ src/llm_reliability/
   analytics/     aggregations, comparison + compatibility, agreement (kappa), repeat consistency,
                  human-annotation export and agreement, proportions (Wilson, McNemar)
   api/           FastAPI app, routers, schemas, allowlisted registries, live models, jobs
-frontend/        React + TypeScript console (Overview, Experiments, Results, Analysis)
+frontend/        React + TypeScript console (Start here, Overview, Experiments, Results, Analysis)
 tests/           backend tests (pytest)
 scripts/         demo seeding, fixture export, examples, dataset builders, study runners + analyses
 data/            small versioned datasets (SQuAD v1.1 subset, methodology eval set)
