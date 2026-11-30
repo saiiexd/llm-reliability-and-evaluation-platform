@@ -26,16 +26,17 @@ Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation
 | [`research/project_definition.md`](research/project_definition.md), [`research/notes/`](research/notes/) | Project definition and design notes per component |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |
 
-## Status (verified 2026-11-20)
+## Status (verified 2026-11-30)
 
 - Backend: 571 tests passed, 7 skipped (opt-in integration tests); ruff and mypy clean.
 - Frontend: 66 tests passed; ESLint clean; production build succeeds.
+- `python run.py` re-run on 2026-11-30: both servers start, API healthy, Ollama detected.
 - `python run.py` verified on Linux (CachyOS) from a fresh clone, with uv and with the pip
   fallback: setup, demo data, both servers, busy-port detection, and clean shutdown (Ctrl+C and
   SIGTERM). Real Ollama runs through the API: closed book, and top-3 retrieval with both LLM judges
   (rubric v2). **Not tested on Windows or macOS.**
-- Real local models (Ollama) verified end to end; EXP-001 ran 540 real generations. EXP-001 and
-  EXP-002 are complete; EXP-003 is in progress.
+- Real local models (Ollama) verified end to end; EXP-001 ran 540 real generations. EXP-001,
+  EXP-002 and EXP-003 are complete. Human labels are not collected yet (see `research/annotation/`).
 - The demo experiments that ship with the repository use a mock model, fake embeddings and a
   canned judge. They exercise the platform and are marked **Simulated** in the console; do not
   read their numbers as model behaviour.

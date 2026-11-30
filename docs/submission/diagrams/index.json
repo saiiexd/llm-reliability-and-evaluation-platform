@@ -1,0 +1,67 @@
+[
+  {
+    "file": "fig01.png",
+    "section": "3. Research Questions and Hypotheses",
+    "first_line": "flowchart LR"
+  },
+  {
+    "file": "fig02.png",
+    "section": "4.1 High-level architecture",
+    "first_line": "flowchart TB"
+  },
+  {
+    "file": "fig03.png",
+    "section": "5.1 Lifecycle workflow",
+    "first_line": "flowchart TB"
+  },
+  {
+    "file": "fig04.png",
+    "section": "5.2 Backend sequence for one test case",
+    "first_line": "sequenceDiagram"
+  },
+  {
+    "file": "fig05.png",
+    "section": "5.3 RAG pipeline data flow",
+    "first_line": "flowchart TB"
+  },
+  {
+    "file": "fig06.png",
+    "section": "6.1 Three separate correctness dimensions",
+    "first_line": "flowchart TB"
+  },
+  {
+    "file": "fig07.png",
+    "section": "6.2 Evaluation methods compared",
+    "first_line": "flowchart TB"
+  },
+  {
+    "file": "fig08.png",
+    "section": "6.5 Actual measurements: one dataset, three answers to \"how accurate?\"",
+    "first_line": "xychart-beta"
+  },
+  {
+    "file": "fig09.png",
+    "section": "6.5 Actual measurements: one dataset, three answers to \"how accurate?\"",
+    "first_line": "xychart-beta"
+  },
+  {
+    "file": "fig10.png",
+    "section": "7.1 Classification tree (as implemented)",
+    "first_line": "flowchart LR"
+  },
+  {
+    "file": "fig11.png",
+    "section": "9.1 Experiment and result data model",
+    "first_line": "erDiagram"
+  },
+  {
+    "file": "fig12.png",
+    "section": "13. Visual System Understanding (Figure Index)",
+    "first_line": "flowchart LR"
+  },
+  {
+    "file": "fig13.png",
+    "section": "14. Project Roadmap",
+    "first_line": "gantt"
+  }
+]
