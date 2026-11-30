@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Meeting Script</title>
+<style>
+@page { size: A4; margin: 14mm 16mm; }
+body { font-family: Inter, "Noto Sans", "DejaVu Sans", sans-serif; color:#16181d; font-size: 11.5pt; line-height: 1.5; background:#fff; }
+h1 { font-size: 17pt; margin: 0 0 2px; }
+.sub { color:#5b6270; font-size: 9.5pt; margin-bottom: 10px; }
+h2 { font-size: 10pt; text-transform: uppercase; letter-spacing:.08em; color:#2f5bd3; margin: 12px 0 3px; }
+p { margin: 0 0 6px; }
+.do { background:#f1f3f6; border-left:3px solid #8a93a3; padding: 3px 8px; font-size: 9.5pt; color:#3c4250; margin: 3px 0 7px; }
+.do b { color:#16181d; }
+.qa p { margin-bottom: 4px; } .qa b { color:#2f5bd3; }
+</style></head><body>
+<h1>Meeting Script: LLM Reliability &amp; Evaluation Platform</h1>
+<div class="sub">Read the plain text aloud. Grey boxes are actions, do not read them. About 4 to 5 minutes.</div>
+
+<h2>1. Opening</h2>
+<p>Good morning sir. My project is the LLM Reliability and Evaluation Platform. In simple words, it is a test lab
+that checks whether an AI's answers can be trusted, and when an answer is wrong, it finds out why.</p>
+
+<h2>2. The problem</h2>
+<p>Today many apps use AI to answer questions from documents. This is called RAG, retrieval augmented generation.
+First the system searches for the right passage, then the AI writes an answer from it. When the answer is wrong,
+most teams only know that it is wrong. They do not know whether the search failed, the AI failed, or the
+grading itself was wrong. My project answers that question.</p>
+
+<h2>3. How it works</h2>
+<p>It works in five steps. One, a fixed set of 60 questions with known answers from the SQuAD dataset.
+Two, retrieve: find the 3 most relevant passages. Three, generate: a local AI model writes the answer.
+Four, evaluate: several independent checkers grade every answer. Five, diagnose: the system says which
+step caused the failure. It also stores every prompt, passage, answer and verdict, so every result can be
+checked and repeated.</p>
+
+<h2>4. What I used</h2>
+<p>The AI models are Qwen 3, 4 billion parameters, and Gemma 3, 1 billion, running locally on my RTX 3050 GPU
+using Ollama, so there was no paid API cost. For search I used the nomic embedding model. The backend is Python with
+FastAPI, and the console is React with TypeScript. The project has 649 automated tests.</p>
+
+<h2>5. Live demo</h2>
+<div class="do"><b>Do:</b> open localhost:5173. The <b>Start here</b> page opens.</div>
+<p>This is the simple view. It shows one real quiz run. The big number is how many answers every checker marked right.
+Each square is one question. I can click any question and see what the AI said, the right answer, and in one sentence why it went wrong.</p>
+<div class="do"><b>Do:</b> click <b>Results</b> in the top menu → pick run <b>EXP-001 · qwen3:4b-instruct · top-3 retrieval</b>.</div>
+<p>This is a real run of 60 questions. 18 passed, on 21 the checkers disagreed, and 21 were wrong.
+On the right, the system explains why answers did not pass: for example, 14 were generation failures,
+where the right passage was found but the model still answered wrongly, and 7 were retrieval failures,
+where the search did not find the right passage.</p>
+<div class="do"><b>Do:</b> click one question marked <b>Wrong</b> in the list.</div>
+<p>For any question I can see the expected answer, the model's answer, what each checker said and why,
+and the passages that were retrieved.</p>
+<div class="do"><b>Do:</b> open <b>Analysis → Compare runs</b>, then <b>Why answers fail</b>.</div>
+<p>Here I can compare two runs, and see all failures grouped by their cause.</p>
+
+<h2>6. What I found</h2>
+<p>I ran three experiments with more than 540 real AI answers.</p>
+<p>First, retrieval helps a lot. When the model gets the right passages, its correct answers go from 13 percent to 58 percent.</p>
+<p>Second, small changes matter. Just rewording a question changed about 1 in 5 results, while changing the passage order changed only 5 percent.</p>
+<p>Third, and most important, grading itself is unreliable. On the same answers, strict exact match said 30 percent were correct,
+but the AI judge said 58 percent. I wrote a revised judging rubric. It fixed one bug, where "I don't know" was marked as supported,
+but it did not make the judge agree more with the standard score.</p>
+
+<h2>7. Limits and next step</h2>
+<p>I want to be honest about the limits. I used only 60 questions, so small differences cannot be separated from chance.
+And the AI judge has not yet been checked against human grading. I have prepared a sheet of 238 answers for human labelling,
+and the tool to compare them. Collecting those labels is my next step.</p>
+
+<h2>8. Closing</h2>
+<p>To summarise: this platform does not just say an AI answer is wrong, it shows where and why it went wrong, and it
+checks whether the grading can be trusted. Thank you sir. I am happy to take questions.</p>
+
+<h2>If sir asks</h2>
+<div class="qa">
+<p><b>Why local models?</b> No cost, full control, and every run can be repeated with the same settings.</p>
+<p><b>What is an LLM judge?</b> Using an AI model to grade another AI's answer, instead of strict word matching.</p>
+<p><b>What is exact match?</b> The answer passes only if it is exactly the expected text. It is strict, so it underestimates.</p>
+<p><b>Why is your judge not fully trusted?</b> The judge is also Qwen, so it may favour its own answers, and it has not been compared with humans yet.</p>
+<p><b>What is the dataset?</b> SQuAD version 1.1 from Stanford: questions on Wikipedia paragraphs with known answers.</p>
+</div>
+</body></html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LLM Reliability Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #16181d; --muted: #5b6270; --line: #e3e6eb; --soft: #f5f6f8;
+    --accent: #2f5bd3; --accent-soft: #eaf0ff; --ok: #1f8a4c; --bad: #c2412d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    padding: 13mm 14mm 11mm;
+    font-family: Inter, "Noto Sans", "DejaVu Sans", sans-serif;
+    color: var(--ink); font-size: 9.6pt; line-height: 1.42;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .mono { font-family: "JetBrains Mono", "JetBrainsMono Nerd Font Mono", monospace; font-size: 8.6pt; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 7px; margin-bottom: 10px; }
+  .kicker { font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 20pt; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 4px; }
+  .tagline { font-size: 11pt; color: var(--muted); }
+  h2 { font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 5px; }
+  section { margin-bottom: 10px; }
+  .story { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 0 6px 6px 0; }
+  .story b { color: var(--accent); }
+
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .step { position: relative; border: 1px solid var(--line); border-radius: 7px; padding: 6px 7px; background: var(--soft); }
+  .step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+    color: var(--accent); font-weight: 700; font-size: 10pt;
+  }
+  .step .n { font-size: 7.4pt; color: var(--accent); font-weight: 700; }
+  .step .t { font-weight: 600; font-size: 9.4pt; }
+  .step .d { color: var(--muted); font-size: 8pt; line-height: 1.3; margin-top: 1px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+  td { padding: 3.2px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { color: var(--muted); width: 31%; padding-right: 8px; }
+  tr:last-child td { border-bottom: 0; }
+
+  ol.find { list-style: none; counter-reset: f; }
+  ol.find li { counter-increment: f; position: relative; padding-left: 20px; margin-bottom: 5px; }
+  ol.find li::before {
+    content: counter(f); position: absolute; left: 0; top: 1px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 7.4pt; font-weight: 600; text-align: center; line-height: 14px;
+  }
+  .big { font-weight: 700; }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+
+  figure { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; height: 47mm; }
+  figure img { width: 100%; display: block; }
+  figcaption { font-size: 7.6pt; color: var(--muted); margin-top: 3px; }
+
+  .run { background: var(--ink); color: #fff; border-radius: 7px; padding: 7px 10px; }
+  .run .mono { color: #fff; }
+  .run .c { color: #9aa3b2; }
+  .run p { font-size: 8.6pt; color: #c9cfd9; margin-top: 3px; }
+
+  .limits { font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+  .limits b { color: var(--ink); }
+  footer { position: absolute; left: 14mm; right: 14mm; bottom: 8mm; font-size: 7.4pt; color: var(--muted); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Capstone project · one-page summary</div>
+  <h1>LLM Reliability &amp; Evaluation Platform</h1>
+  <div class="tagline">A test lab that checks whether an AI's answers can be trusted, and when they are wrong, finds out why.</div>
+</header>
+
+<section>
+  <h2>The idea in one story</h2>
+  <div class="story">
+    Think of a teacher grading an open-book exam. The student (<b>the AI model</b>) gets a question, looks up pages in a
+    textbook (<b>retrieval</b>), then writes an answer (<b>generation</b>). A good teacher does not just mark it wrong.
+    They ask: <i>did the student open the wrong page, or read the right page and still write a bad answer?</i>
+    And they check that their own marking is fair. This project is that teacher, built as software, for AI systems.
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><div class="t">Questions</div><div class="d">60 fixed questions with known answers (SQuAD)</div></div>
+    <div class="step"><div class="n">2</div><div class="t">Retrieve</div><div class="d">Find the 3 most relevant passages from 378 text chunks</div></div>
+    <div class="step"><div class="n">3</div><div class="t">Generate</div><div class="d">A local AI model writes the answer from those passages</div></div>
+    <div class="step"><div class="n">4</div><div class="t">Evaluate</div><div class="d">Several independent checkers grade every answer</div></div>
+    <div class="step"><div class="n">5</div><div class="t">Diagnose</div><div class="d">Blame the step that failed: search, writing or grading</div></div>
+  </div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>What we used</h2>
+    <table>
+      <tr><td>AI models</td><td>qwen3:4b and gemma3:1b, run locally with Ollama on an RTX 3050 6 GB GPU (no paid API)</td></tr>
+      <tr><td>Search</td><td>nomic-embed-text embeddings: text turned into numbers, closest passages picked</td></tr>
+      <tr><td>Data</td><td>SQuAD v1.1, a standard question-answering dataset (60-question subset)</td></tr>
+      <tr><td>Checkers</td><td>Exact match, SQuAD match and F1 (word overlap), and an AI judge for correctness and faithfulness</td></tr>
+      <tr><td>Backend</td><td>Python, FastAPI (web API), Pydantic (data validation)</td></tr>
+      <tr><td>Console</td><td>React, TypeScript, Vite, Tailwind CSS, Recharts</td></tr>
+      <tr><td>Quality</td><td>649 automated tests (pytest, Vitest), ruff and mypy code checks</td></tr>
+    </table>
+  </div>
+  <div>
+    <h2>The console (real run)</h2>
+    <figure><img src="results.png" alt="Results screen of a real run"></figure>
+    <figcaption>One real run: 60 questions, each answer graded, failures sorted by cause.</figcaption>
+  </div>
+</section>
+
+<section>
+  <h2>What we found (3 experiments, 540+ real AI answers)</h2>
+  <ol class="find">
+    <li><span class="big">Looking things up helps a lot.</span> With the right passages, the model's correct answers went from
+      <span class="big">13% <span class="up">→ 58%</span></span> (AI-judge score). The search found a correct passage in its top 3 for 87% of questions.</li>
+    <li><span class="big">Small wording changes matter.</span> Rewording a question changed about <span class="big">1 in 5</span> results (19%).
+      Shuffling the passage order changed only 5%.</li>
+    <li><span class="big">Grading is itself unreliable.</span> On the same answers, strict exact match said <span class="big down">30%</span> correct
+      while the AI judge said <span class="big up">58%</span>. A revised judging rubric (v2) fixed one bug ("I don't know" was marked as supported)
+      but did not make the judge agree more with the standard score.</li>
+  </ol>
+</section>
+
+<section class="two">
+  <div class="run">
+    <h2 style="color:#9aa3b2">How to run it</h2>
+    <div class="mono">python run.py</div>
+    <p>Sets everything up and starts the servers. Then open <span class="mono">localhost:5173</span>. Demo data works without any AI model.</p>
+  </div>
+  <div class="limits">
+    <b>Honest limits.</b> Only 60 questions, so small differences cannot be told apart from chance. The AI judge has
+    not yet been checked against human grading: the labelling sheet (238 answers) is ready, but no labels have been collected.
+    That is the next step.
+  </div>
+</section>
+
+<footer><span>github.com/saiiexd/llm-reliability-and-evaluation-platform</span><span>Sai Venkat · November 2026</span></footer>
+</body>
+</html>
