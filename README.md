@@ -21,7 +21,7 @@ Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation
 | [`research/experiments/EXP-002_robustness/`](research/experiments/EXP-002_robustness/) | Robustness to controlled perturbations (RQ5): reworded questions, passage order, off-topic passage, answer template |
 | [`research/experiments/EXP-003_judge_rubric_v2/`](research/experiments/EXP-003_judge_rubric_v2/) | Evaluator reliability (RQ3): judge noise on identical answers and the effect of judge rubric v2 |
 | [`research/annotation/`](research/annotation/) | Human-annotation kit (guideline, 238-row sheet, agreement tooling). No labels collected yet |
-| [`docs/submission/`](docs/submission/) | University submission: project report, presentation, figures and console screenshots |
+| [`docs/submission/`](docs/submission/) | University submission: presentation, one-page summary, project guide (simple explanation for the team), meeting script, figures and console screenshots |
 | [`frontend/README.md`](frontend/README.md) | Console concepts, 5-minute tour, frontend code structure |
 | [`research/project_definition.md`](research/project_definition.md), [`research/notes/`](research/notes/) | Project definition and design notes per component |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Engineering rules |
