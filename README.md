@@ -29,7 +29,7 @@ Question -> Retrieval -> Retrieved context -> Generation -> Answer -> Evaluation
 ## Status (verified 2026-11-30)
 
 - Backend: 571 tests passed, 7 skipped (opt-in integration tests); ruff and mypy clean.
-- Frontend: 66 tests passed; ESLint clean; production build succeeds.
+- Frontend: 78 tests passed; ESLint clean; production build succeeds.
 - `python run.py` re-run on 2026-11-30: both servers start, API healthy, Ollama detected.
 - `python run.py` verified on Linux (CachyOS) from a fresh clone, with uv and with the pip
   fallback: setup, demo data, both servers, busy-port detection, and clean shutdown (Ctrl+C and
@@ -98,13 +98,14 @@ cd frontend && npm test && npm run lint && npm run build
 
 ### The screens
 
-The menu at the top has four screens. The switch at the top right chooses where data comes from:
+The menu at the top starts with **Start here**, then four researcher screens. The switch at the top right chooses where data comes from:
 **Live API** (the backend) or **Demo data** (sample data bundled with the console, with a notice
 on every page). If the backend is down in Live mode, the console says so; it never switches to
 demo data on its own.
 
 | Screen | What it answers |
 |---|---|
+| **Start here** (home page) | The project in everyday words: pick a run, see how many answers were right, flip through the questions one at a time with a one-line reason for each |
 | **Overview** | How are things going? Overall pass rate, the latest run, recent runs |
 | **Experiments** | What was tested, and with what setup? Create experiments and run them |
 | **Results** | How did one run go? Each question with its expected and actual answer, every check's verdict and reasoning, the diagnosis, and the retrieved passages |

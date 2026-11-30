@@ -2,10 +2,12 @@ import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { ConnectionBanner, ConnectionIndicator } from "./ConnectionBanner";
 
-// Four sections, in the order people use them:
+// "Start here" explains the project in everyday words. The four researcher
+// sections follow in the order people use them:
 // see the state -> define a test -> read one run -> compare across runs.
 const NAV_ITEMS = [
-  { to: "/", label: "Overview", end: true },
+  { to: "/", label: "Start here", end: true },
+  { to: "/overview", label: "Overview" },
   { to: "/experiments", label: "Experiments" },
   { to: "/results", label: "Results" },
   { to: "/analysis", label: "Analysis" },

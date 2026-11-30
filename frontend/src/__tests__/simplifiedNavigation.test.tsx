@@ -57,7 +57,7 @@ describe("Simplified Academic Research Navigation & Layout", () => {
   it("renders academic introduction and clear primary action on the Overview page", () => {
     render(
       <ConnectionProvider client={mockClient}>
-        <MemoryRouter initialEntries={["/"]}>
+        <MemoryRouter initialEntries={["/overview"]}>
           <App />
         </MemoryRouter>
       </ConnectionProvider>,

@@ -72,7 +72,10 @@ npm run lint
 
 ## Use it (5-minute tour)
 
-1. **Overview**: overall pass rate, the latest run, recent runs. Click a run.
+0. **Start here** (`/`, `src/pages/StartHerePage.tsx`): the project in everyday words. Pick a
+   run, see how many answers every check accepted, and step through the questions one at a time.
+   It uses the same verdicts as Results; only the wording is simpler (`src/lib/simple.ts`).
+1. **Overview** (`/overview`): overall pass rate, the latest run, recent runs. Click a run.
 2. **Results**: the summary sentence and bar tell you the run in one line.
    Filter questions by verdict. Click a question to see expected vs. actual
    answer, what each check said (including the error if a check couldn't run),

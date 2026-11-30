@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { OverviewPage } from "./pages/OverviewPage";
+import { StartHerePage } from "./pages/StartHerePage";
 import { ExperimentsPage } from "./pages/ExperimentsPage";
 import { ExperimentDetailPage } from "./pages/ExperimentDetailPage";
 import { ResultsPage } from "./pages/ResultsPage";
@@ -11,8 +12,11 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/* 0. Start here: the plain-language view */}
+        <Route index element={<StartHerePage />} />
+
         {/* 1. Overview */}
-        <Route index element={<OverviewPage />} />
+        <Route path="overview" element={<OverviewPage />} />
 
         {/* 2. Experiments */}
         <Route path="experiments" element={<ExperimentsPage />} />
