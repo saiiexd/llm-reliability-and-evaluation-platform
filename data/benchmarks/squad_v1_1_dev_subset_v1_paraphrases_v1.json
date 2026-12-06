@@ -920,7 +920,7 @@
     }
   ],
   "meaning_review": {
-    "reviewer": "AI assistant (Claude), not a human annotator",
+    "reviewer": "Automated LLM review, not a human annotator",
     "date": "2026-11-19",
     "method": "Each pair read against the original; status same_meaning / minor_shift / meaning_changed. Reviewed before any EXP-002 run.",
     "counts": {

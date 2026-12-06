@@ -63,7 +63,7 @@ with the same warm-up procedure as EXP-001.
 (`scripts/build_paraphrase_set.py`) and frozen in
 `data/benchmarks/squad_v1_1_dev_subset_v1_paraphrases_v1.json`.
 - Automatic checks: no answer leak, still a question, length ratio. 2 of 60 are length outliers.
-- Meaning review: **by the AI assistant, not a human**. Result: 54 same meaning, 3 minor shifts,
+- Meaning review: **automated (LLM-based), not a human**. Result: 54 same meaning, 3 minor shifts,
   3 changed meaning (see the file).
 - The paraphraser is the same model as the generator. Its rewordings may therefore be easier for it
   than a human's would be (limitation).

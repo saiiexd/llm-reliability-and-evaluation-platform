@@ -188,3 +188,6 @@ data/downloads/
 # Same for later studies (small; needed to reproduce their results)
 !research/experiments/EXP-*/**/runs.tar.gz
 !research/experiments/EXP-*/runs.tar.gz
+
+# Local-only folder for presentation, guides and other non-submission material
+archive/

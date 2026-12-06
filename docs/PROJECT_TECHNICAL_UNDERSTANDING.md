@@ -577,7 +577,7 @@ EXP-001 found three problems with the LLM judges: abstentions labelled `supporte
 
 ### 6.7 Robustness to controlled perturbations (EXP-002, actual)
 
-EXP-002 changed one thing at a time on the qwen3:4b-instruct top-3 RAG setup (n = 60) and measured the share of questions whose judge verdict differs from the unchanged baseline. A second unchanged baseline run gives the noise floor. The design was committed before any run, and the paraphrases were generated once and frozen; they were checked for meaning by an AI assistant, not a human.
+EXP-002 changed one thing at a time on the qwen3:4b-instruct top-3 RAG setup (n = 60) and measured the share of questions whose judge verdict differs from the unchanged baseline. A second unchanged baseline run gives the noise floor. The design was committed before any run, and the paraphrases were generated once and frozen; they were checked for meaning by an LLM, not a human.
 
 | Change | Verdict flips (→fail / →pass) | Flip rate [95% Wilson CI] | McNemar p |
 |---|---|---|---|
@@ -863,7 +863,7 @@ Test functions per backend area (`def test_` count, 2026-11-20):
 | Graded context relevance, answer relevance | **Not implemented** | — | — |
 | Faithfulness via NLI / claim extraction | **Not implemented** | `diagnostics/evidence.py` is sentence-level lexical only | — |
 | Failure diagnosis and taxonomy | **Implemented and verified** | `diagnostics/diagnosis.py`; `tests/diagnostics/test_diagnosis.py` | Validity vs humans unknown; disagreement rule too coarse |
-| Controlled perturbations (reworded question, context order, off-topic passage, answer template) | **Implemented and verified** | `diagnostics/robustness.py`, `rag/pipeline.py`, `scripts/build_paraphrase_set.py`; EXP-002 | Paraphrases are model-generated and were checked by an AI assistant, not a human |
+| Controlled perturbations (reworded question, context order, off-topic passage, answer template) | **Implemented and verified** | `diagnostics/robustness.py`, `rag/pipeline.py`, `scripts/build_paraphrase_set.py`; EXP-002 | Paraphrases are model-generated and were checked by an LLM, not a human |
 | Repeated-run consistency | **Implemented and verified** | `analytics/consistency.py`; API `/analytics/consistency`; console *Consistency* panel; EXP-001 | — |
 | Evaluator agreement + Cohen's κ | **Implemented and verified** | `analytics/agreement.py`; `tests/analytics/test_agreement.py`; API + console panel | No human reference |
 | Run comparison with compatibility classification | **Implemented and verified** | `analytics/comparison.py`; console "Pick two runs" | Two runs at a time in the UI |

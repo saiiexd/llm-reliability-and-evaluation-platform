@@ -51,7 +51,7 @@ design and hypotheses (`definition.md`) were committed before any v2 judgement w
 - **The abstention problem (E1) is fixed.** Every abstention ("I don't know") is now `no_claim`,
   so it no longer counts as a faithful answer.
 - **v2 introduced a new error: some short answers are labelled `no_claim`.** The 11 non-abstaining
-  `no_claim` cases were read one by one (by an AI assistant, not a human annotator):
+  `no_claim` cases were read one by one (by an LLM reviewer, not a human annotator):
   - 5 are abstentions in other words ("You do not know.", "The provided context does not
     specify…"), all in the free-form source. The pre-registered abstention rule only matches
     "I don't know", so they were counted as answers.
@@ -88,8 +88,8 @@ design and hypotheses (`definition.md`) were committed before any v2 judgement w
 
 ## 4. Limitations
 
-- **No human ground truth.** Every statement about which rubric is *right* is an inspection by an
-  AI assistant, not a human annotation. This is the main limitation of the study and of RQ3.
+- **No human ground truth.** Every statement about which rubric is *right* is an automated inspection by
+  an LLM, not a human annotation. This is the main limitation of the study and of RQ3.
 - **Self-judging.** In the qwen sources, qwen3:4b-instruct judges its own answers, as in EXP-001.
 - **n = 60 per source, one judge model, one machine.** Determinism was shown for this setup only
   (temperature 0, fixed seed, local Ollama). Hosted APIs may not behave the same way.

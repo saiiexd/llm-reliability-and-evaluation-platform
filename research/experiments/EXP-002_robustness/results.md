@@ -100,7 +100,7 @@ Wilson intervals. The **noise floor** is the same measure for a second, unchange
 - **Sample:** one generator, one dataset, n = 60. Differences below about 10 points between arms
   cannot be distinguished.
 - **Paraphrases:** one per question, written by the generator's own model. Their meaning was
-  reviewed by the AI assistant, not by a human (3 changed meaning and are excluded from the primary
+  reviewed automatically by an LLM, not by a human (3 changed meaning and are excluded from the primary
   analysis).
 - **Distractor:** a single kind, the least-similar passage. It is easy to ignore; related but
   wrong passages, as studied by Shi et al. (2023), were not tested.
