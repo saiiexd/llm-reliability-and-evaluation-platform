@@ -299,9 +299,8 @@ nomic-embed-text) · **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Rec
 | [Technical report](docs/PROJECT_TECHNICAL_UNDERSTANDING.md) ([PDF](docs/PROJECT_TECHNICAL_UNDERSTANDING.pdf)) | Architecture, metrics, failure taxonomy, experiments, risks, roadmap |
 | [`research/experiments/`](research/experiments/) | Experiment plans, results, per-question data and archived runs |
 | [`frontend/README.md`](frontend/README.md) | Console concepts and frontend code structure |
-| [Project guide](docs/submission/Project_Guide.pdf) · [One-page summary](docs/submission/Project_One_Page_Summary.pdf) | Non-technical explanations |
-| [`docs/submission/`](docs/submission/) | Capstone submission: presentation, guides, diagrams, screenshots |
-| [`docs/team/`](docs/team/) · [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | Team parts and individual contributions |
+| [`docs/submission/`](docs/submission/) | Diagrams and console screenshots |
+| [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md) | Individual contributions |
 
 ## Data and security
 
